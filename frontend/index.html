@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StaySafe Hub - Cyber Safety Platform</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar glass-effect">
+        <div class="nav-container">
+            <div class="logo">
+                <h1 class="glow-text">StaySafe Hub</h1>
+            </div>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html" data-translate="nav.home">Home</a></li>
+                <li class="language-selector">
+                    <select id="languageSelect" class="glass-input">
+                        <option value="en">English</option>
+                        <option value="hi">हिंदी</option>
+                        <option value="kn">ಕನ್ನಡ</option>
+                    </select>
+                </li>
+                <li><a href="login.html" class="btn-primary" data-translate="auth.login">Login</a></li>
+            </ul>
+            <div class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-background">
+            <video autoplay muted loop playsinline class="hero-video">
+                <source src="../images/herosection.mp4" type="video/mp4">
+            </video>
+            <div class="hero-overlay"></div>
+        </div>
+        <div class="hero-content">
+            <h1 class="hero-title glow-text animate-float" data-translate="hero.title">
+                Protect Yourself from Cyber Threats
+            </h1>
+            <p class="hero-subtitle" data-translate="hero.subtitle">
+                Learn, Detect, and Stay Safe in the Digital World
+            </p>
+            <div class="hero-buttons">
+                <a href="register.html" class="btn-primary btn-glow" data-translate="hero.getStarted">Get Started</a>
+                <a href="login.html" class="btn-secondary" data-translate="hero.login">Login</a>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="floating-card glass-effect">
+                <div class="card-icon">🛡️</div>
+                <h3 data-translate="hero.card1">Real-time Protection</h3>
+            </div>
+            <div class="floating-card glass-effect">
+                <div class="card-icon">🎓</div>
+                <h3 data-translate="hero.card2">Interactive Learning</h3>
+            </div>
+            <div class="floating-card glass-effect">
+                <div class="card-icon">🔍</div>
+                <h3 data-translate="hero.card3">Scam Detection</h3>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/language.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/main.js"></script>
+<script src="js/floating-back.js"></script>
+</body>
+</html>
+

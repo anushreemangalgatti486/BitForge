@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Simulator - StaySafe Hub</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Inter', -apple-system, sans-serif; }
+        body { 
+            background: #111; 
+            margin: 0; 
+            height: 100vh; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            color: #fff;
+        }
+        
+        .phone-frame {
+            width: 350px;
+            height: 700px;
+            background: #000;
+            border-radius: 40px;
+            border: 8px solid #333;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5), inset 0 0 10px rgba(255,255,255,0.1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .phone-notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 25px;
+            background: #333;
+            border-bottom-left-radius: 15px;
+            border-bottom-right-radius: 15px;
+            z-index: 10;
+        }
+
+        .phone-header {
+            padding: 30px 20px 15px;
+            background: #1a1a2e;
+            text-align: center;
+            border-bottom: 1px solid #333;
+        }
+
+        .phone-header h2 { margin: 0; font-size: 1.2rem; color: #00d9ff; }
+
+        .phone-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #0f0f1a;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label { font-size: 0.8rem; color: #aaa; text-transform: uppercase; letter-spacing: 1px; }
+
+        input, textarea {
+            background: #1a1a2e;
+            border: 1px solid #333;
+            color: #fff;
+            padding: 12px;
+            border-radius: 8px;
+            outline: none;
+            transition: border 0.3s;
+            resize: none;
+        }
+
+        input:focus, textarea:focus { border-color: #00d9ff; }
+
+        .btn-send {
+            background: #00d9ff;
+            color: #000;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-send:hover { background: #00ffcc; box-shadow: 0 0 15px rgba(0, 217, 255, 0.4); }
+
+        .btn-preset {
+            background: transparent;
+            border: 1px dashed #555;
+            color: #aaa;
+            padding: 8px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+        }
+        .btn-preset:hover { border-color: #ff3366; color: #ff3366; }
+
+        .status-bar {
+            position: absolute;
+            top: 5px;
+            width: 100%;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: #fff;
+            z-index: 20;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="phone-frame">
+        <div class="status-bar">
+            <span>9:41</span>
+            <span>📶 🔋</span>
+        </div>
+        <div class="phone-notch"></div>
+        
+        <div class="phone-header">
+            <h2>Mock Android Device</h2>
+            <p style="margin: 5px 0 0; font-size: 0.8rem; color: #00ff88;">Status: Connected to StaySafe</p>
+        </div>
+
+        <div class="phone-content">
+            <p style="margin: 0; font-size: 0.9rem; color: #ccc;">Use this simulator to trigger incoming SMS messages. The web dashboard will intercept them in real-time.</p>
+
+            <div class="input-group">
+                <label>Sender (Phone Number or Name)</label>
+                <input type="text" id="simSender" value="+1 (555) 019-8372">
+            </div>
+
+            <div class="input-group">
+                <label>SMS Message Content</label>
+                <textarea id="simMessage" rows="5">Your banking profile has been restricted due to suspicious activity. Verify KYC immediately: http://secure-update-verify.com/login</textarea>
+            </div>
+
+            <button class="btn-send" id="btnSimulate">Simulate Receiving SMS</button>
+
+            <div style="margin-top: 20px; border-top: 1px solid #333; padding-top: 15px; display: flex; flex-direction: column; gap: 8px;">
+                <label>Quick Presets</label>
+                <button class="btn-preset" onclick="loadPreset('lottery')">1. Lottery Phishing Scam</button>
+                <button class="btn-preset" onclick="loadPreset('package')">2. Fake Delivery Fee Scam</button>
+                <button class="btn-preset" onclick="loadPreset('safe')">3. Normal Safe Message</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const presets = {
+            lottery: {
+                sender: "PRIZE-INFO",
+                msg: "Congrats! Your number was selected for the $50,000 lottery grant. Claim your prize by paying $50 processing fee at http://claim-prize-funds.net"
+            },
+            package: {
+                sender: "PostOffice",
+                msg: "Your package delivery failed due to unpaid shipping fees (1.99$). Pay now to avoid return: http://post-unpaid-fees.com"
+            },
+            safe: {
+                sender: "Mom",
+                msg: "Hey honey, what time are you coming home for dinner tonight?"
+            }
+        };
+
+        function loadPreset(key) {
+            document.getElementById('simSender').value = presets[key].sender;
+            document.getElementById('simMessage').value = presets[key].msg;
+        }
+
+        document.getElementById('btnSimulate').addEventListener('click', async () => {
+            const sender = document.getElementById('simSender').value;
+            const message = document.getElementById('simMessage').value;
+            const btn = document.getElementById('btnSimulate');
+
+            btn.textContent = 'Sending...';
+            btn.style.opacity = '0.5';
+
+            // Extract URL
+            const urlRegex = /(https?:\/\/[^\s]+)/g;
+            const urls = message.match(urlRegex);
+            const url = urls ? urls[0] : null;
+
+            // Simple Scam Type Detection
+            let type = "Suspicious Message";
+            const lcMsg = message.toLowerCase();
+            if(lcMsg.includes('kyc') || lcMsg.includes('bank')) type = "Banking Phishing";
+            if(lcMsg.includes('lottery') || lcMsg.includes('prize')) type = "Lottery Scam";
+            if(lcMsg.includes('package') || lcMsg.includes('fee')) type = "Delivery Scam";
+
+            // If it's a completely safe message (e.g., Mom)
+            if(!url && !lcMsg.includes('http') && !lcMsg.includes('pay') && !lcMsg.includes('prize')) {
+                type = "Safe";
+            }
+
+            // 1. Simulate sending to Webhook API (if backend is up)
+            try {
+                fetch('../backend/api/receive_alert.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        phone_number: sender,
+                        message_content: message,
+                        scam_type: type,
+                        risk_level: type === 'Safe' ? 'Low' : 'Critical',
+                        extracted_urls: url || ''
+                    })
+                });
+            } catch (e) {
+                // Ignore API error since we use localStorage for cross-tab communication
+            }
+
+            // 2. Trigger Cross-Tab LocalStorage Event (This pushes to the dashboard!)
+            if (type !== 'Safe') {
+                const alertData = { sender, message, type, url };
+                localStorage.setItem('new_mobile_alert', JSON.stringify(alertData));
+            }
+
+            setTimeout(() => {
+                btn.textContent = 'SMS Received Successfully!';
+                btn.style.background = '#00ff88';
+                
+                setTimeout(() => {
+                    btn.textContent = 'Simulate Receiving SMS';
+                    btn.style.background = '#00d9ff';
+                    btn.style.opacity = '1';
+                }, 2000);
+            }, 500);
+        });
+    </script>
+<script src="js/floating-back.js"></script>
+</body>
+</html>
+

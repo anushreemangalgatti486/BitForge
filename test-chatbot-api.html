@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test AI Chatbot API</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            color: #fff;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #00d4ff;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+
+        .test-section {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .test-section h2 {
+            color: #00ff88;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #aaa;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        button {
+            background: linear-gradient(135deg, #00d4ff, #00ff88);
+            color: #0a0e27;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .response-box {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            min-height: 100px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .status {
+            padding: 8px 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: inline-block;
+        }
+
+        .status.success {
+            background: rgba(0, 255, 136, 0.2);
+            border: 1px solid #00ff88;
+            color: #00ff88;
+        }
+
+        .status.error {
+            background: rgba(255, 0, 85, 0.2);
+            border: 1px solid #ff0055;
+            color: #ff0055;
+        }
+
+        .status.loading {
+            background: rgba(0, 212, 255, 0.2);
+            border: 1px solid #00d4ff;
+            color: #00d4ff;
+        }
+
+        .quick-tests {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .quick-test-btn {
+            padding: 10px;
+            font-size: 14px;
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            color: #00d4ff;
+        }
+
+        .quick-test-btn:hover {
+            background: rgba(0, 212, 255, 0.2);
+        }
+
+        .info {
+            background: rgba(0, 212, 255, 0.1);
+            border-left: 3px solid #00d4ff;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .info code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: #00ff88;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 AI Chatbot API Tester</h1>
+
+        <div class="info">
+            <strong>ℹ️ Testing Instructions:</strong><br>
+            1. Make sure Apache is running in XAMPP<br>
+            2. Verify the API endpoint path is correct<br>
+            3. Check browser console (F12) for detailed errors<br>
+            4. API Key: <code>AIzaSyArBGxGOuqH4WKGLWIntin2dYtwBXs2BEM</code>
+        </div>
+
+        <div class="test-section">
+            <h2>🧪 API Configuration Test</h2>
+            <div class="input-group">
+                <label>API Endpoint:</label>
+                <input type="text" id="apiEndpoint" value="/backend/api/chatbot.php">
+            </div>
+            <button onclick="testConnection()">Test Connection</button>
+            <div id="connectionStatus"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>💬 Send Test Message</h2>
+            <div class="input-group">
+                <label>Your Message:</label>
+                <textarea id="testMessage" placeholder="Type your question here...">What is phishing and how can I protect myself?</textarea>
+            </div>
+            <button onclick="sendTestMessage()" id="sendBtn">Send Message</button>
+            
+            <div class="quick-tests">
+                <button class="quick-test-btn" onclick="quickTest('What is phishing?')">Phishing Question</button>
+                <button class="quick-test-btn" onclick="quickTest('Should I share my OTP?')">OTP Question</button>
+                <button class="quick-test-btn" onclick="quickTest('I clicked a suspicious link. Help!')">Emergency Help</button>
+                <button class="quick-test-btn" onclick="quickTest('How does the scam detector work?')">Platform Feature</button>
+            </div>
+
+            <div id="responseStatus"></div>
+            <div class="response-box" id="responseBox">Response will appear here...</div>
+        </div>
+
+        <div class="test-section">
+            <h2>📊 Response Details</h2>
+            <div class="response-box" id="detailsBox">Full API response JSON will appear here...</div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin + '/cyber%20security';
+
+        async function testConnection() {
+            const statusDiv = document.getElementById('connectionStatus');
+            const endpoint = document.getElementById('apiEndpoint').value;
+            
+            statusDiv.innerHTML = '<div class="status loading">⏳ Testing connection...</div>';
+            
+            try {
+                const response = await fetch(API_BASE + endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: 'test'
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    statusDiv.innerHTML = `
+                        <div class="status success">✅ Connection successful!</div>
+                        <div class="response-box" style="margin-top: 10px;">
+                            Status: ${response.status}<br>
+                            Response: ${JSON.stringify(data, null, 2)}
+                        </div>
+                    `;
+                } else {
+                    statusDiv.innerHTML = `
+                        <div class="status error">❌ Connection failed!</div>
+                        <div class="response-box" style="margin-top: 10px;">
+                            Status: ${response.status}<br>
+                            Error: ${response.statusText}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                statusDiv.innerHTML = `
+                    <div class="status error">❌ Connection error!</div>
+                    <div class="response-box" style="margin-top: 10px;">
+                        Error: ${error.message}<br><br>
+                        <strong>Common causes:</strong><br>
+                        • Apache not running<br>
+                        • Wrong file path<br>
+                        • CORS issues<br>
+                        • PHP errors
+                    </div>
+                `;
+                console.error('Connection test error:', error);
+            }
+        }
+
+        async function sendTestMessage() {
+            const message = document.getElementById('testMessage').value.trim();
+            const endpoint = document.getElementById('apiEndpoint').value;
+            const responseBox = document.getElementById('responseBox');
+            const detailsBox = document.getElementById('detailsBox');
+            const statusDiv = document.getElementById('responseStatus');
+            const sendBtn = document.getElementById('sendBtn');
+
+            if (!message) {
+                alert('Please enter a message');
+                return;
+            }
+
+            sendBtn.disabled = true;
+            statusDiv.innerHTML = '<div class="status loading">⏳ Sending message to AI...</div>';
+            responseBox.textContent = 'Waiting for AI response...';
+            detailsBox.textContent = 'Loading...';
+
+            const startTime = Date.now();
+
+            try {
+                const response = await fetch(API_BASE + endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        history: [],
+                        systemPrompt: 'You are a helpful cyber safety assistant for StaySafe Hub.'
+                    })
+                });
+
+                const endTime = Date.now();
+                const responseTime = endTime - startTime;
+
+                const data = await response.json();
+
+                if (data.success) {
+                    statusDiv.innerHTML = `
+                        <div class="status success">
+                            ✅ Response received in ${responseTime}ms
+                            ${data.fallback ? ' (Fallback mode)' : ' (AI mode)'}
+                        </div>
+                    `;
+                    responseBox.textContent = data.response;
+                    detailsBox.textContent = JSON.stringify(data, null, 2);
+                } else {
+                    statusDiv.innerHTML = '<div class="status error">❌ Request failed</div>';
+                    responseBox.textContent = 'Error: ' + (data.message || 'Unknown error');
+                    detailsBox.textContent = JSON.stringify(data, null, 2);
+                }
+            } catch (error) {
+                statusDiv.innerHTML = '<div class="status error">❌ Request error</div>';
+                responseBox.textContent = 'Error: ' + error.message;
+                detailsBox.textContent = JSON.stringify({
+                    error: error.message,
+                    stack: error.stack
+                }, null, 2);
+                console.error('Send message error:', error);
+            } finally {
+                sendBtn.disabled = false;
+            }
+        }
+
+        function quickTest(message) {
+            document.getElementById('testMessage').value = message;
+            sendTestMessage();
+        }
+
+        // Auto-test on load
+        window.addEventListener('load', () => {
+            console.log('🤖 AI Chatbot API Tester loaded');
+            console.log('API Base:', API_BASE);
+            console.log('Press F12 to see detailed logs');
+        });
+    </script>
+</body>
+</html>

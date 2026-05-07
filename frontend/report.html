@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Fraud - StaySafe Hub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <script>
+        if (!localStorage.getItem('sessionId') && !localStorage.getItem('username')) {
+            window.location.href = 'login.html';
+        }
+    </script>
+    <style>
+        /* Report Page Specific Animations */
+        .report-section {
+            position: relative;
+            min-height: 100vh;
+            padding: 120px 20px 50px;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0a0e27 100%);
+            overflow: hidden;
+        }
+
+        /* Animated Background Particles */
+        .report-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255, 0, 85, 0.1) 0%, transparent 50%);
+            animation: backgroundPulse 8s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes backgroundPulse {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.1); }
+        }
+
+        /* Floating Particles */
+        .floating-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(0, 212, 255, 0.6);
+            border-radius: 50%;
+            animation: floatUp 15s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) translateX(0) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) translateX(100px) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* Enhanced Title Animation */
+        .section-title {
+            animation: slideInDown 0.8s ease-out, glow 2s ease-in-out infinite;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                text-shadow: 0 0 20px rgba(0, 212, 255, 0.8),
+                             0 0 40px rgba(0, 212, 255, 0.5);
+            }
+            50% {
+                text-shadow: 0 0 30px rgba(0, 212, 255, 1),
+                             0 0 60px rgba(0, 212, 255, 0.7);
+            }
+        }
+
+        .section-subtitle {
+            text-align: center;
+            animation: fadeIn 1s ease-out 0.3s both;
+            margin-bottom: 40px;
+            font-size: 1.2em;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Enhanced Form Container */
+        .report-form-container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 40px;
+            animation: scaleIn 0.6s ease-out 0.5s both;
+            position: relative;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5),
+                        0 0 40px rgba(0, 212, 255, 0.1);
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Form Group Animations */
+        .form-group {
+            margin-bottom: 25px;
+            animation: slideInLeft 0.5s ease-out both;
+        }
+
+        .form-group:nth-child(1) { animation-delay: 0.7s; }
+        .form-group:nth-child(2) { animation-delay: 0.8s; }
+        .form-group:nth-child(3) { animation-delay: 0.9s; }
+        .form-group:nth-child(4) { animation-delay: 1s; }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #00d4ff;
+            font-weight: 600;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        /* Enhanced Input Fields */
+        .glass-input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(0, 212, 255, 0.2);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .glass-input:focus {
+            outline: none;
+            border-color: #00d4ff;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3),
+                        inset 0 0 10px rgba(0, 212, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .glass-input:hover {
+            border-color: rgba(0, 212, 255, 0.4);
+        }
+
+        /* Textarea specific */
+        textarea.glass-input {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        /* File Input Styling */
+        input[type="file"].glass-input {
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        input[type="file"].glass-input::-webkit-file-upload-button {
+            background: linear-gradient(135deg, #00d4ff, #00ff88);
+            color: #000;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        input[type="file"].glass-input::-webkit-file-upload-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.5);
+        }
+
+        /* Small Text */
+        small {
+            display: block;
+            margin-top: 5px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.85em;
+        }
+
+        /* Enhanced Submit Button */
+        .btn-primary {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1em;
+            margin-top: 10px;
+            animation: slideInUp 0.5s ease-out 1.1s both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-primary:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        /* Success Message Animation */
+        .success-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: rgba(10, 14, 39, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 20px;
+            border: 2px solid #00ff88;
+            box-shadow: 0 0 50px rgba(0, 255, 136, 0.5);
+            z-index: 10000;
+            text-align: center;
+            animation: successPop 0.5s ease-out forwards;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        @keyframes successPop {
+            0% {
+                transform: translate(-50%, -50%) scale(0) rotate(-180deg);
+                opacity: 0;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.1) rotate(10deg);
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        .success-message .icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            animation: bounce 0.6s ease-in-out 0.5s;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .success-message h2 {
+            color: #00ff88;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+
+        .success-message p {
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .success-message button {
+            background: linear-gradient(135deg, #00d4ff, #00ff88);
+            color: #000;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .success-message button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+        }
+
+        /* Loading Animation */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .loading-overlay.show {
+            display: flex;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(0, 212, 255, 0.2);
+            border-top: 4px solid #00d4ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .report-form-container {
+                padding: 25px;
+            }
+
+            .section-title {
+                font-size: 2em;
+            }
+
+            .success-message {
+                width: 90%;
+                padding: 30px 20px;
+            }
+        }
+
+        /* My Reports section */
+        .my-reports-section {
+            max-width: 700px;
+            margin: 2.5rem auto 3rem;
+            padding: 0 20px;
+        }
+        .my-reports-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        .my-reports-title {
+            font-size: 1.2rem;
+            color: #00d4ff;
+            text-shadow: 0 0 15px rgba(0,212,255,.4);
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+        .live-dot-sm {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #00ff88;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%,100% { opacity:1; transform:scale(1); }
+            50%      { opacity:.4; transform:scale(1.4); }
+        }
+        .btn-clear {
+            background: rgba(255,50,80,.1);
+            border: 1px solid rgba(255,50,80,.3);
+            color: #ff3250;
+            padding: .3rem .8rem;
+            border-radius: 6px;
+            font-size: .78rem;
+            cursor: pointer;
+            transition: all .2s;
+        }
+        .btn-clear:hover { background: rgba(255,50,80,.2); }
+        .report-card {
+            background: rgba(255,255,255,.04);
+            border: 1px solid rgba(255,255,255,.08);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: .85rem;
+            transition: border-color .4s, box-shadow .4s;
+        }
+        .report-card.has-reply {
+            border-color: rgba(0,212,255,.25);
+        }
+        .report-card.new-reply {
+            border-color: #00ff88 !important;
+            box-shadow: 0 0 20px rgba(0,255,136,.2) !important;
+        }
+        .report-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: .5rem;
+            margin-bottom: .75rem;
+        }
+        .report-type {
+            font-size: .78rem;
+            color: rgba(255,255,255,.4);
+            text-transform: uppercase;
+            letter-spacing: .06em;
+        }
+        .report-date {
+            font-size: .75rem;
+            color: rgba(255,255,255,.3);
+            margin-left: .75rem;
+        }
+        .report-msg {
+            font-size: .88rem;
+            color: rgba(255,255,255,.75);
+            line-height: 1.5;
+            margin-bottom: .75rem;
+            max-height: 80px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+        .admin-reply-box {
+            background: rgba(0,212,255,.07);
+            border: 1px solid rgba(0,212,255,.2);
+            border-radius: 8px;
+            padding: .85rem;
+            margin-top: .5rem;
+        }
+        .admin-reply-label {
+            font-size: .72rem;
+            color: #00d4ff;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: .4rem;
+        }
+        .admin-reply-text {
+            font-size: .88rem;
+            color: rgba(255,255,255,.85);
+            line-height: 1.5;
+        }
+        .waiting-label {
+            font-size: .78rem;
+            color: rgba(255,255,255,.3);
+            font-style: italic;
+            display: flex;
+            align-items: center;
+            gap: .4rem;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: .15rem .55rem;
+            border-radius: 99px;
+            font-size: .75rem;
+            font-weight: 700;
+        }
+        /* Toast notification */
+        .reply-toast {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: #0f1729;
+            border: 1px solid #00ff88;
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            z-index: 9999;
+            max-width: 320px;
+            box-shadow: 0 0 30px rgba(0,255,136,.3);
+            transform: translateX(120px);
+            opacity: 0;
+            transition: all .4s cubic-bezier(.175,.885,.32,1.275);
+        }
+        .reply-toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        .reply-toast-title {
+            font-size: .78rem;
+            color: #00ff88;
+            font-weight: 700;
+            margin-bottom: .3rem;
+        }
+        .reply-toast-msg {
+            font-size: .85rem;
+            color: rgba(255,255,255,.8);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar glass-effect">
+        <div class="nav-container">
+            <div class="logo"><h1 class="glow-text">StaySafe Hub</h1></div>
+            <ul class="nav-menu">
+                <li><a href="main.html" data-translate="nav.home">Home</a></li>
+                <li><a href="learn.html" data-translate="nav.learn">Learn</a></li>
+                <li><a href="detector.html" data-translate="nav.detect">Detect Scam</a></li>
+                <li><a href="report.html" class="active" data-translate="nav.report">Report</a></li>
+                <li><a href="recovery.html" data-translate="nav.recovery">Already Scammed?</a></li>
+                <li class="language-selector">
+                    <select id="languageSelect" class="glass-input">
+                        <option value="en">English</option>
+                        <option value="hi">हिंदी</option>
+                        <option value="kn">ಕನ್ನಡ</option>
+                    </select>
+                </li>
+                <li><a href="login.html" class="btn-primary" data-translate="auth.login">Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Floating Particles -->
+    <div id="particles"></div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Success Message -->
+    <div class="success-message" id="successMessage">
+        <div class="icon">✅</div>
+        <h2 data-translate="report.successTitle">Report Submitted!</h2>
+        <p data-translate="report.successMessage">Thank you for helping keep our community safe. Your report has been received and will be reviewed by our team.</p>
+        <button onclick="closeSuccessMessage()" data-translate="report.close">Close</button>
+    </div>
+
+    <section class="report-section">
+        <div class="container">
+            <h1 class="section-title glow-text" data-translate="report.title">📝 Report a Scam</h1>
+            <p class="section-subtitle" data-translate="report.subtitle">Help protect others by reporting fraud</p>
+
+            <div class="report-form-container glass-effect">
+                <form id="reportForm">
+                    <div class="form-group">
+                        <label for="reporterName" data-translate="report.name">Your Name (Optional)</label>
+                        <input type="text" id="reporterName" class="glass-input" data-translate-placeholder="report.name" placeholder="Enter your name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="scamType" data-translate="report.scamType">Type of Scam *</label>
+                        <select id="scamType" class="glass-input" required>
+                            <option value="" data-translate="report.selectType">Select scam type</option>
+                            <option value="phishing" data-translate="report.types.phishing">Phishing</option>
+                            <option value="otp" data-translate="report.types.otp">OTP Scam</option>
+                            <option value="job" data-translate="report.types.job">Fake Job Offer</option>
+                            <option value="lottery" data-translate="report.types.lottery">Lottery/Prize Scam</option>
+                            <option value="investment" data-translate="report.types.investment">Investment Fraud</option>
+                            <option value="other" data-translate="report.types.other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="messageContent" data-translate="report.message">Scam Message *</label>
+                        <textarea 
+                            id="messageContent" 
+                            class="glass-input" 
+                            rows="6" 
+                            data-translate-placeholder="report.messagePlaceholder"
+                            placeholder="Paste the scam message here..."
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="screenshot" data-translate="report.screenshot">Screenshot (Optional)</label>
+                        <input type="file" id="screenshot" accept="image/*" class="glass-input">
+                        <small data-translate="report.fileInfo">Max 5MB - JPEG, PNG, GIF</small>
+                    </div>
+
+                    <button type="submit" class="btn-primary btn-glow" data-translate="report.submit">Submit Report</button>
+                </form>
+            </div>
+
+            <!-- My Reports — real-time replies section -->
+            <div class="my-reports-section">
+                <div class="my-reports-header">
+                    <div class="my-reports-title">
+                        📋 My Submitted Reports
+                        <span class="live-dot-sm"></span>
+                        <span style="font-size:.72rem;color:rgba(255,255,255,.3);font-weight:400">live</span>
+                    </div>
+                    <button class="btn-clear" onclick="clearReports()">Clear All</button>
+                </div>
+                <div id="myReportsList">
+                    <p style="color:rgba(255,255,255,.4);text-align:center;padding:1.5rem">No reports submitted yet.</p>
+                </div>
+            </div>
+
+            <!-- Reply toast notification -->
+            <div class="reply-toast" id="replyToast">
+                <div class="reply-toast-title">🔔 Admin replied to your report</div>
+                <div class="reply-toast-msg" id="replyToastMsg"></div>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/language.js"></script>
+    <script src="js/animations.js"></script>
+    <script>
+    let myReports = [];
+    const REPORTS_API = '../backend/api/reports_api.php';
+
+    function fmtDate(d) {
+        if (!d) return '';
+        return new Date(d).toLocaleString('en-IN', {day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'});
+    }
+
+    function statusBadge(s) {
+        const colors = {pending:'#febc2e', reviewed:'#00d4ff', resolved:'#00ff88', rejected:'#ff3250'};
+        const c = colors[s] || '#aaa';
+        return `<span class="status-badge" style="background:${c}22;color:${c};border:1px solid ${c}55">${(s||'pending').toUpperCase()}</span>`;
+    }
+
+    function escHtml(s) {
+        return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    
+    function getSession() { return localStorage.getItem('sessionId') || ''; }
+    function getUserId()  { return localStorage.getItem('userId')    || '1'; }
+
+    /* ── Fetch Reports ─────────────────────────── */
+    async function fetchMyReports() {
+        const userId = getUserId();
+        const sid = getSession();
+        if (!userId) return;
+
+        // Try DB first
+        try {
+            const res = await fetch(`${REPORTS_API}?action=my_reports&session_id=${sid}&userId=${userId}`);
+            const data = await res.json();
+            if (data.success && data.reports) {
+                myReports = data.reports;
+                renderMyReports();
+                return;
+            }
+        } catch (e) {
+            console.warn('Backend unavailable, using local reports.', e);
+        }
+
+        // Fallback to local storage
+        let local = JSON.parse(localStorage.getItem('local_reports') || '[]');
+        myReports = local.filter(r => String(r.user_id) === String(userId));
+        renderMyReports();
+    }
+
+    /* ── Submit Report ─────────────────────────── */
+    document.getElementById('reportForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const name    = document.getElementById('reporterName').value.trim();
+        const type    = document.getElementById('scamType').value;
+        const message = document.getElementById('messageContent').value.trim();
+
+        if (!type || !message) { alert('Please fill in Scam Type and Message.'); return; }
+
+        document.getElementById('loadingOverlay').classList.add('show');
+
+        const reportId = Date.now();
+        const report = {
+            report_id:       reportId,
+            user_id:         getUserId(),
+            name:            name || localStorage.getItem('username') || 'Anonymous',
+            scam_type:       type,
+            message_content: message,
+            status:          'pending',
+            created_at:      new Date().toISOString(),
+            admin_reply:     null,
+            replied_at:      null,
+            replied_by_name: null
+        };
+
+        // Try saving to backend
+        try {
+            const formData = new FormData();
+            formData.append('name', report.name);
+            formData.append('messageContent', report.message_content);
+            formData.append('scamType', report.scam_type);
+            formData.append('userId', report.user_id);
+            
+            const fileInput = document.getElementById('screenshot');
+            if (fileInput.files.length > 0) {
+                formData.append('screenshot', fileInput.files[0]);
+            }
+
+            fetch(`${REPORTS_API}?action=submit`, {
+                method: 'POST',
+                headers: { 'X-Session-Id': getSession() },
+                body: formData
+            });
+        } catch (e) {}
+
+        // ALWAYS save to localStorage as fallback
+        let allLocal = JSON.parse(localStorage.getItem('local_reports') || '[]');
+        allLocal.unshift(report);
+        localStorage.setItem('local_reports', JSON.stringify(allLocal));
+
+        // Fire cross-tab event to update Dashboard and Admin panels instantly!
+        localStorage.setItem('new_report_submitted', JSON.stringify(report));
+        setTimeout(() => localStorage.removeItem('new_report_submitted'), 500);
+
+        await new Promise(r => setTimeout(r, 700));
+        document.getElementById('loadingOverlay').classList.remove('show');
+        document.getElementById('successMessage').classList.add('show');
+        e.target.reset();
+        
+        fetchMyReports();
+    });
+
+    function closeSuccessMessage() {
+        document.getElementById('successMessage').classList.remove('show');
+    }
+
+    function clearReports() {
+        if (!confirm('Clearing reports from local view.')) return;
+        let local = JSON.parse(localStorage.getItem('local_reports') || '[]');
+        local = local.filter(r => String(r.user_id) !== String(getUserId()));
+        localStorage.setItem('local_reports', JSON.stringify(local));
+        myReports = [];
+        renderMyReports();
+    }
+
+    /* ── Render reports list ─────────────────────────────────── */
+    function renderMyReports() {
+        const container = document.getElementById('myReportsList');
+        if (!container) return;
+
+        if (!myReports.length) {
+            container.innerHTML = '<p style="color:rgba(255,255,255,.4);text-align:center;padding:1.5rem 0">No reports submitted yet. Submit your first report above.</p>';
+            return;
+        }
+
+        container.innerHTML = myReports.map(r => `
+            <div class="report-card ${r.admin_reply ? 'has-reply' : ''}" id="ri-${r.report_id}">
+                <div class="report-meta">
+                    <div>
+                        <span class="report-type">${escHtml(r.scam_type)}</span>
+                        <span class="report-date">${fmtDate(r.created_at)}</span>
+                    </div>
+                    ${statusBadge(r.status)}
+                </div>
+                <p class="report-msg">${escHtml(r.message_content)}</p>
+                ${r.admin_reply
+                    ? `<div class="admin-reply-box">
+                           <div class="admin-reply-label">
+                               Admin Reply${r.replied_by_name ? ' — ' + escHtml(r.replied_by_name) : ''}
+                               <span style="color:rgba(255,255,255,.3);font-weight:400;margin-left:.4rem">${fmtDate(r.replied_at)}</span>
+                           </div>
+                           <div class="admin-reply-text">${escHtml(r.admin_reply)}</div>
+                       </div>`
+                    : `<div class="waiting-label">
+                           <span class="live-dot-sm" style="width:6px;height:6px"></span>
+                           Waiting for admin review...
+                       </div>`
+                }
+            </div>
+        `).join('');
+    }
+
+    /* ── Particles ───────────────────────────────────────────── */
+    function createParticles() {
+        const c = document.getElementById('particles');
+        if(!c) return;
+        for (let i = 0; i < 30; i++) {
+            const p = document.createElement('div');
+            p.className = 'floating-particle';
+            p.style.left = Math.random() * 100 + '%';
+            p.style.animationDelay = Math.random() * 15 + 's';
+            p.style.animationDuration = (15 + Math.random() * 10) + 's';
+            const cols = ['rgba(0,212,255,.6)', 'rgba(0,255,136,.6)', 'rgba(255,0,85,.4)'];
+            p.style.background = cols[Math.floor(Math.random() * cols.length)];
+            c.appendChild(p);
+        }
+    }
+
+    /* ── Char counter & UI Fixes ────────────────────────────── */
+    const textarea = document.getElementById('messageContent');
+    if (textarea) {
+        const charCounter = document.createElement('small');
+        charCounter.style.cssText = 'text-align:right;color:rgba(255,255,255,.5);display:block;margin-top:4px';
+        textarea.parentElement.appendChild(charCounter);
+        textarea.addEventListener('input', function() {
+            charCounter.textContent = this.value.length + ' characters';
+            charCounter.style.color = this.value.length > 500 ? '#00ff88' : 'rgba(255,255,255,.5)';
+        });
+    }
+
+    /* ── File input ──────────────────────────────────────────── */
+    const screenshotInput = document.getElementById('screenshot');
+    if(screenshotInput) {
+        screenshotInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (!file) return;
+            const mb = (file.size / 1024 / 1024).toFixed(2);
+            const info = this.parentElement.querySelector('small');
+            if (mb > 5) {
+                info.textContent = `File too large: ${mb}MB (Max 5MB)`;
+                info.style.color = '#ff0055';
+                this.value = '';
+            } else {
+                info.textContent = `${file.name} (${mb}MB)`;
+                info.style.color = '#00ff88';
+            }
+        });
+    }
+
+    /* ── Init ────────────────────────────────────────────────── */
+    window.addEventListener('load', () => {
+        createParticles();
+        fetchMyReports();
+        
+        // Listen for local admin replies (from admin panel)
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'local_reports') {
+                fetchMyReports();
+            }
+        });
+    });
+    </script>
+    <script src="js/main.js"></script>
+<script src="js/floating-back.js"></script>
+</body>
+</html>
+

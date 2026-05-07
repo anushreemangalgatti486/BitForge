@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - StaySafe Hub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <script>
+        if (!localStorage.getItem('sessionId') && !localStorage.getItem('username')) {
+            window.location.href = 'login.html';
+        }
+    </script>
+</head>
+<body>
+    <nav class="navbar glass-effect">
+        <div class="nav-container">
+            <div class="logo"><h1 class="glow-text">StaySafe Hub</h1></div>
+            <ul class="nav-menu">
+                <li><a href="main.html" data-translate="nav.home">Home</a></li>
+                <li><a href="learn.html" data-translate="nav.learn">Learn</a></li>
+                <li><a href="detector.html" data-translate="nav.detect">Detect Scam</a></li>
+                <li><a href="report.html" data-translate="nav.report">Report</a></li>
+                <li><a href="recovery.html" data-translate="nav.recovery">Already Scammed?</a></li>
+                <li class="language-selector">
+                    <select id="languageSelect" class="glass-input">
+                        <option value="en">English</option>
+                        <option value="hi">हिंदी</option>
+                        <option value="kn">ಕನ್ನಡ</option>
+                    </select>
+                </li>
+                <li><a href="#" onclick="logout()" class="btn-primary" data-translate="auth.logout">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="dashboard-section">
+        <div class="container">
+            <h1 class="section-title glow-text">📊 Your Dashboard</h1>
+            <p class="section-subtitle">Monitor your cyber safety status</p>
+
+            <div class="dashboard-grid">
+                <div class="dashboard-card glass-effect" data-tilt data-tilt-glare data-tilt-max-glare="0.2">
+                    <div class="card-icon">🛡️</div>
+                    <h3>Safety Status</h3>
+                    <div class="status-indicator safe" style="box-shadow: 0 0 15px #00ff88; animation: pulse-node 2s infinite;">SAFE</div>
+                    <p>No recent threats detected</p>
+                </div>
+
+                <div class="dashboard-card glass-effect" id="reportStatCard" data-tilt data-tilt-glare data-tilt-max-glare="0.2" style="transition: box-shadow 0.3s;">
+                    <div class="card-icon">📝</div>
+                    <h3>Your Reports</h3>
+                    <div class="stat-number" id="yourReportsCount" style="color: #00d9ff; font-size: 2.5rem; text-shadow: 0 0 10px #00d9ff;">0</div>
+                    <p>Scams reported by you</p>
+                </div>
+
+                <div class="dashboard-card glass-effect" data-tilt data-tilt-glare data-tilt-max-glare="0.2">
+                    <div class="card-icon">🔍</div>
+                    <h3>Scans Performed</h3>
+                    <div class="stat-number" id="scansPerformedCount" style="color: #ff9900; font-size: 2.5rem; text-shadow: 0 0 10px #ff9900;">0</div>
+                    <p>Messages analyzed</p>
+                </div>
+            </div>
+
+            <div id="alerts" class="alerts-section glass-effect">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>🔔 Real-Time Device Alerts</h2>
+                    <button id="connectDeviceBtn" class="btn-primary" style="display: flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 1.2em;">📱</span> Connect Mobile App
+                    </button>
+                </div>
+                
+                <!-- Device Connection Status (Hidden by default) -->
+                <div id="deviceStatus" style="display: none; background: rgba(0, 255, 136, 0.1); border: 1px solid rgba(0, 255, 136, 0.3); border-radius: 10px; padding: 15px; margin-bottom: 20px; align-items: center; gap: 15px;">
+                    <div style="width: 12px; height: 12px; background: #00ff88; border-radius: 50%; box-shadow: 0 0 10px #00ff88; animation: blink 2s infinite;"></div>
+                    <div style="flex: 1;">
+                        <h4 style="color: #00ff88; margin: 0 0 5px 0;">Device Connected</h4>
+                        <p style="margin: 0; font-size: 0.9em; color: rgba(255,255,255,0.7);">Monitoring incoming SMS for threats...</p>
+                    </div>
+                    <a href="mobile-simulator.html" target="_blank" class="btn-secondary" style="font-size: 0.8em; padding: 8px 15px;">Open Phone Simulator</a>
+                </div>
+
+                <div class="alerts-list" id="userAlertsList">
+                    <div class="alert-item">
+                        <span class="alert-icon">⚠️</span>
+                        <div class="alert-content">
+                            <h4>New WhatsApp Scam Trending</h4>
+                            <p>Fake lottery messages claiming you won prizes. Do not click links!</p>
+                            <small>2 hours ago</small>
+                        </div>
+                    </div>
+                    <div class="alert-item">
+                        <span class="alert-icon">🚨</span>
+                        <div class="alert-content">
+                            <h4>Fake Job Scam Reported</h4>
+                            <p>Scammers posing as recruiters asking for upfront fees.</p>
+                            <small>1 day ago</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Device Sync Modal -->
+    <div id="syncModal" class="modal">
+        <div class="modal-content glass-effect" style="max-width: 400px; text-align: center;">
+            <span class="close-modal" id="closeSyncModal">&times;</span>
+            <h2 style="color: #00d9ff; margin-bottom: 10px;">Pair Device</h2>
+            <p style="color: rgba(255,255,255,0.7); margin-bottom: 20px;">Scan this QR code with the StaySafe Android App to enable real-time SMS protection.</p>
+            
+            <div style="background: #fff; padding: 20px; border-radius: 10px; display: inline-block; margin-bottom: 20px;">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=StaySafeHubSyncProtocol:MockDevice123" alt="QR Code" width="200" height="200">
+            </div>
+            
+            <p style="font-size: 0.8em; color: rgba(255,255,255,0.5); margin-bottom: 20px;">Or use simulation mode for testing</p>
+            <button id="simulateConnectBtn" class="btn-primary" style="width: 100%;">Simulate Connection</button>
+        </div>
+    </div>
+
+    <!-- Cinematic Scam Alert Modal -->
+    <div id="userScamAlertModal" class="modal" style="background: rgba(255,0,0,0.15); backdrop-filter: blur(10px);">
+        <div class="modal-content" style="background: #0d0d1a; border: 2px solid #ff3366; box-shadow: 0 0 50px rgba(255, 51, 102, 0.5); text-align: center; border-radius: 20px;">
+            <div style="font-size: 4rem; animation: shake 0.5s infinite;">🚨</div>
+            <h2 style="color: #ff3366; font-size: 2rem; margin: 10px 0; text-transform: uppercase;">Scam SMS Blocked!</h2>
+            <p style="color: #fff; font-size: 1.1rem; margin-bottom: 20px;">We just intercepted a highly dangerous message on your connected device.</p>
+            
+            <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; border-left: 4px solid #ff3366; text-align: left; margin-bottom: 25px;">
+                <div style="font-size: 0.8rem; color: rgba(255,255,255,0.5); margin-bottom: 5px;">Sender: <span id="alertSender" style="color: #fff;">Unknown</span></div>
+                <div id="alertMessageContent" style="font-size: 1rem; color: #fff; font-style: italic;">"..."</div>
+                <div id="alertDetectedUrl" style="margin-top: 10px; color: #ff3366; font-weight: bold; word-break: break-all;"></div>
+            </div>
+
+            <div style="display: flex; gap: 15px;">
+                <button class="btn-primary" id="dismissAlertBtn" style="flex: 1; background: transparent; border: 2px solid #00d9ff; color: #00d9ff;">Dismiss Alert</button>
+                <button class="btn-primary" style="flex: 1; background: #ff3366; border: none; pointer-events: none; opacity: 0.5;">Link Disabled</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/language.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/user-alerts.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+    <script>
+        // Unique 3D Holographic UI Effects
+        VanillaTilt.init(document.querySelectorAll(".dashboard-card"), {
+            max: 15,
+            speed: 400,
+            glare: true,
+            "max-glare": 0.2,
+            scale: 1.05
+        });
+
+        // Initialize and animate counters
+        function animateCounter(id, target) {
+            const el = document.getElementById(id);
+            if(!el) return;
+            let current = parseInt(el.textContent) || 0;
+            const inc = Math.max(1, Math.ceil((target - current) / 20));
+            
+            const timer = setInterval(() => {
+                current += inc;
+                if(current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                }
+                el.textContent = current;
+            }, 50);
+        }
+
+        // Live Report Syncing Logic
+        function updateDashboardStats() {
+            // Read from localStorage to see how many reports the user has
+            const userId = localStorage.getItem('userId') || '1';
+            let localReports = JSON.parse(localStorage.getItem('local_reports') || '[]');
+            let userReports = localReports.filter(r => String(r.user_id) === String(userId)).length;
+            
+            // Animate to new count
+            animateCounter('yourReportsCount', userReports);
+            
+            // If they have reports, animate Scans Performed too
+            if(userReports > 0) {
+                animateCounter('scansPerformedCount', userReports * 3 + Math.floor(Math.random()*5));
+            }
+        }
+
+        window.addEventListener('load', updateDashboardStats);
+
+        // Listen for new reports from report.html in real-time
+        window.addEventListener('storage', (e) => {
+            if(e.key === 'new_report_submitted') {
+                updateDashboardStats();
+                
+                // Flash the card
+                const reportCard = document.getElementById('reportStatCard');
+                reportCard.style.boxShadow = '0 0 30px #00ff88';
+                setTimeout(() => reportCard.style.boxShadow = '', 1000);
+            }
+        });
+    </script>
+<script src="js/floating-back.js"></script>
+</body>
+</html>
+

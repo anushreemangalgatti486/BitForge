@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Main - StaySafe Hub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <script>
+        if (!localStorage.getItem('sessionId') && !localStorage.getItem('username')) {
+            window.location.href = 'login.html';
+        }
+    </script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar glass-effect">
+        <div class="nav-container">
+            <div class="logo">
+                <h1 class="glow-text">StaySafe Hub</h1>
+            </div>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="main.html" class="active" data-translate="nav.home">Home</a></li>
+                <li><a href="learn.html" data-translate="nav.learn">Learn</a></li>
+                <li><a href="detector.html" data-translate="nav.detect">Detect Scam</a></li>
+                <li><a href="report.html" data-translate="nav.report">Report</a></li>
+                <li><a href="recovery.html" data-translate="nav.recovery">Already Scammed?</a></li>
+                <li class="language-selector">
+                    <select id="languageSelect" class="glass-input">
+                        <option value="en">English</option>
+                        <option value="hi">हिंदी</option>
+                        <option value="kn">ಕನ್ನಡ</option>
+                    </select>
+                </li>
+                <li><a href="#" onclick="logout()" class="btn-primary" data-translate="auth.logout">Logout</a></li>
+            </ul>
+            <div class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Welcome Banner -->
+    <section class="welcome-banner">
+        <div class="container">
+            <h1 class="page-title glow-text animate-float">Welcome to StaySafe Hub! 🎉</h1>
+            <p class="page-subtitle">Your complete cyber safety platform</p>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="container">
+            <h2 class="section-title glow-text" data-translate="features.title">Platform Features</h2>
+            <div class="features-grid">
+                <div class="feature-card glass-effect animate-on-scroll" style="cursor: pointer;" onclick="window.location.href='detector.html'">
+                    <div class="feature-icon">🔍</div>
+                    <h3 data-translate="features.detector.title">Scam Detector</h3>
+                    <p data-translate="features.detector.desc">Analyze suspicious messages in real-time with AI-powered detection</p>
+                    <a href="detector.html" class="btn-secondary" data-translate="features.tryNow">Try Now</a>
+                </div>
+                <div class="feature-card glass-effect animate-on-scroll" style="cursor: pointer;" onclick="window.location.href='learn.html'">
+                    <div class="feature-icon">📚</div>
+                    <h3 data-translate="features.learning.title">Learning Module</h3>
+                    <p data-translate="features.learning.desc">Access articles, videos, and interactive quizzes about cyber threats</p>
+                    <a href="learn.html" class="btn-secondary" data-translate="features.explore">Explore</a>
+                </div>
+                <div class="feature-card glass-effect animate-on-scroll" style="cursor: pointer;" onclick="document.getElementById('openChatbot').click()">
+                    <div class="feature-icon">💬</div>
+                    <h3 data-translate="features.chatbot.title">AI Assistant</h3>
+                    <p data-translate="features.chatbot.desc">Get instant answers to your cyber safety questions</p>
+                    <a href="#" class="btn-secondary" id="openChatbot" data-translate="features.chat">Chat Now</a>
+                </div>
+                <div class="feature-card glass-effect animate-on-scroll" style="cursor: pointer;" onclick="window.location.href='report.html'">
+                    <div class="feature-icon">📝</div>
+                    <h3 data-translate="features.report.title">Report Scams</h3>
+                    <p data-translate="features.report.desc">Submit fraud reports to help protect the community</p>
+                    <a href="report.html" class="btn-secondary" data-translate="features.report">Report</a>
+                </div>
+                <div class="feature-card glass-effect animate-on-scroll" style="cursor: pointer;" onclick="window.location.href='recovery.html'">
+                    <div class="feature-icon">🆘</div>
+                    <h3 data-translate="features.recovery.title">Recovery Guide</h3>
+                    <p data-translate="features.recovery.desc">Step-by-step help if you've been scammed</p>
+                    <a href="recovery.html" class="btn-secondary" data-translate="features.getHelp">Get Help</a>
+                </div>
+                <div class="feature-card glass-effect animate-on-scroll" style="cursor: pointer;" onclick="window.location.href='soc-alerts.html'">
+                    <div class="feature-icon">🔔</div>
+                    <h3 data-translate="features.alerts.title">Real-time Alerts</h3>
+                    <p data-translate="features.alerts.desc">Stay updated on trending scams and threats</p>
+                    <a href="soc-alerts.html" class="btn-secondary" data-translate="features.viewAlerts" onclick="event.stopPropagation()">View Alerts</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Safety Tips Section -->
+    <section class="safety-tips">
+        <div class="container">
+            <h2 class="section-title glow-text" data-translate="tips.title">Cyber Safety Tips</h2>
+            <div class="tips-grid">
+                <div class="tip-card glass-effect animate-on-scroll">
+                    <div class="tip-icon">🔐</div>
+                    <p data-translate="tips.tip1">Never share OTP with anyone</p>
+                </div>
+                <div class="tip-card glass-effect animate-on-scroll">
+                    <div class="tip-icon">🔗</div>
+                    <p data-translate="tips.tip2">Avoid clicking unknown links</p>
+                </div>
+                <div class="tip-card glass-effect animate-on-scroll">
+                    <div class="tip-icon">🔑</div>
+                    <p data-translate="tips.tip3">Use strong passwords with mixed characters</p>
+                </div>
+                <div class="tip-card glass-effect animate-on-scroll">
+                    <div class="tip-icon">✅</div>
+                    <p data-translate="tips.tip4">Enable two-factor authentication on accounts</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Video Showcase Section -->
+    <section class="video-showcase">
+        <div class="container">
+            <h2 class="section-title glow-text">📹 Learn Through Videos</h2>
+            <div class="video-grid">
+                <div class="video-item glass-effect animate-on-scroll">
+                    <video autoplay muted loop playsinline>
+                        <source src="../images/usereducation.mp4" type="video/mp4">
+                    </video>
+                    <div class="video-info">
+                        <h3>User Education</h3>
+                        <p>Learn essential cyber safety practices to protect yourself online</p>
+                    </div>
+                </div>
+                <div class="video-item glass-effect animate-on-scroll">
+                    <video autoplay muted loop playsinline>
+                        <source src="../images/chatboat.mp4" type="video/mp4">
+                    </video>
+                    <div class="video-info">
+                        <h3>AI Chatbot Assistant</h3>
+                        <p>Get instant help with our intelligent cyber safety chatbot</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer glass-effect">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>StaySafe Hub</h3>
+                <p data-translate="footer.tagline">Your trusted cyber safety companion</p>
+            </div>
+            <div class="footer-section">
+                <h4 data-translate="footer.quickLinks">Quick Links</h4>
+                <ul>
+                    <li><a href="learn.html" data-translate="nav.learn">Learn</a></li>
+                    <li><a href="detector.html" data-translate="nav.detect">Detect Scam</a></li>
+                    <li><a href="report.html" data-translate="nav.report">Report</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4 data-translate="footer.support">Support</h4>
+                <ul>
+                    <li><a href="recovery.html" data-translate="nav.recovery">Recovery Guide</a></li>
+                    <li><a href="#" data-translate="footer.contact">Contact Us</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 StaySafe Hub. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Chatbot Widget -->
+    <div class="chatbot-widget" id="chatbotWidget">
+        <div class="chatbot-header glass-effect">
+            <h4 data-translate="chatbot.title">Cyber Safety Assistant</h4>
+            <button id="closeChatbot" class="close-btn">&times;</button>
+        </div>
+        <div class="chatbot-messages" id="chatbotMessages">
+            <div class="bot-message">
+                <p data-translate="chatbot.welcome">Hello! How can I help you stay safe online today?</p>
+            </div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="chatbotInput" placeholder="Ask a question..." data-translate-placeholder="chatbot.placeholder">
+            <button id="sendMessage" class="btn-primary">Send</button>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/language.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/chatbot.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('user');
+                localStorage.removeItem('session');
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+<script src="js/floating-back.js"></script>
+</body>
+</html>
+

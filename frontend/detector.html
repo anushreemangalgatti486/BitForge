@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scam Detector - StaySafe Hub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <script>
+        if (!localStorage.getItem('sessionId') && !localStorage.getItem('username')) {
+            window.location.href = 'login.html';
+        }
+    </script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar glass-effect">
+        <div class="nav-container">
+            <div class="logo">
+                <h1 class="glow-text">StaySafe Hub</h1>
+            </div>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="main.html" data-translate="nav.home">Home</a></li>
+                <li><a href="learn.html" data-translate="nav.learn">Learn</a></li>
+                <li><a href="detector.html" class="active" data-translate="nav.detect">Detect Scam</a></li>
+                <li><a href="report.html" data-translate="nav.report">Report</a></li>
+                <li><a href="recovery.html" data-translate="nav.recovery">Already Scammed?</a></li>
+                <li class="language-selector">
+                    <select id="languageSelect" class="glass-input">
+                        <option value="en">English</option>
+                        <option value="hi">हिंदी</option>
+                        <option value="kn">ಕನ್ನಡ</option>
+                    </select>
+                </li>
+                <li><a href="login.html" class="btn-primary" data-translate="auth.login">Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="page-container">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1 class="page-title glow-text">🔍 Scam Detector</h1>
+                <p class="page-subtitle">Analyze suspicious messages in real-time with AI-powered detection</p>
+            </div>
+
+            <!-- Main Content Grid -->
+            <div class="content-grid">
+                <!-- Input Block -->
+                <div class="feature-block glass-effect">
+                    <div class="block-header">
+                        <h2 data-translate="detector.inputTitle">📝 Analyze Message</h2>
+                        <p data-translate="detector.inputSubtitle">Paste any suspicious message or upload a screenshot to check if it's a scam</p>
+                    </div>
+                    <div class="block-content">
+                        <textarea 
+                            id="messageInput" 
+                            data-translate-placeholder="detector.inputPlaceholder"
+                            placeholder="Paste the suspicious message here..."
+                            maxlength="5000"
+                            rows="8"
+                            class="glass-input"
+                        ></textarea>
+                        
+                        <!-- Screenshot Upload -->
+                        <div class="upload-section">
+                            <label for="screenshotUpload" class="upload-label">
+                                <span class="upload-icon">📷</span>
+                                <span data-translate="detector.uploadLabel">Or Upload Screenshot</span>
+                            </label>
+                            <input type="file" id="screenshotUpload" accept="image/*" style="display: none;">
+                            <div id="uploadPreview" class="upload-preview" style="display: none;">
+                                <img id="previewImage" src="" alt="Preview">
+                                <button class="remove-upload" onclick="removeUpload()">✕</button>
+                            </div>
+                        </div>
+                        
+                        <div class="input-footer">
+                            <span class="char-counter"><span id="charCount">0</span> / 5000 <span data-translate="detector.characters">characters</span></span>
+                            <button id="analyzeBtn" class="btn-primary btn-glow" data-translate="detector.analyzeBtn">
+                                <span class="btn-icon">🔍</span> Analyze Message
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Block -->
+                <div id="resultsBlock" class="feature-block" style="display: none;">
+
+                    <!-- ① Score Panel -->
+                    <div id="scorePanelWrap" class="score-panel">
+                        <div class="score-left">
+                            <div id="scoreBigNumber" class="score-big">0</div>
+                        </div>
+                        <div class="score-right">
+                            <div id="scoreLabel" class="score-label-text">ANALYZING…</div>
+                            <p id="scoreDesc" class="score-desc"></p>
+                            <!-- Progress bar -->
+                            <div class="score-bar-track">
+                                <div id="scoreBarFill" class="score-bar-fill" style="width:0%"></div>
+                            </div>
+                            <div class="score-bar-legend">
+                                <span>0</span>
+                                <span id="scoreBarMid">RISK SCORE: 0/100</span>
+                                <span>100</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ② Risk Indicators (category breakdown) -->
+                    <div class="result-card" id="indicatorsCard">
+                        <div class="result-card-header">
+                            <span class="dot red"></span>
+                            <span class="dot yellow"></span>
+                            <span class="dot green"></span>
+                            <span class="result-card-title">risk_indicators</span>
+                        </div>
+                        <div class="result-card-body">
+                            <p class="section-label">CATEGORY BREAKDOWN</p>
+                            <div id="categoryGrid" class="category-grid"></div>
+                        </div>
+                    </div>
+
+                    <!-- ③ Detection Reasons -->
+                    <div class="result-card" id="reasonsCard">
+                        <div class="result-card-header">
+                            <span class="dot red"></span>
+                            <span class="dot yellow"></span>
+                            <span class="dot green"></span>
+                            <span class="result-card-title">detection_reasons</span>
+                        </div>
+                        <div class="result-card-body">
+                            <p class="section-label">WHY THIS SCORE</p>
+                            <div id="reasonsList" class="reasons-new"></div>
+                        </div>
+                    </div>
+
+                    <!-- ④ Analyzed Message -->
+                    <div class="result-card">
+                        <div class="result-card-header">
+                            <span class="dot red"></span>
+                            <span class="dot yellow"></span>
+                            <span class="dot green"></span>
+                            <span class="result-card-title">analyzed_message</span>
+                        </div>
+                        <div class="result-card-body">
+                            <div id="highlightedText" class="message-display"></div>
+                        </div>
+                    </div>
+
+                    <!-- ⑤ Safety Suggestions -->
+                    <div class="result-card" id="suggestionsCard">
+                        <div class="result-card-header">
+                            <span class="dot red"></span>
+                            <span class="dot yellow"></span>
+                            <span class="dot green"></span>
+                            <span class="result-card-title">safety_suggestions</span>
+                        </div>
+                        <div class="result-card-body">
+                            <div id="suggestionsList" class="suggestions-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- ⑥ Flagged Items -->
+                    <div class="result-card">
+                        <div class="result-card-header">
+                            <span class="dot red"></span>
+                            <span class="dot yellow"></span>
+                            <span class="dot green"></span>
+                            <span class="result-card-title">flagged_items</span>
+                        </div>
+                        <div class="result-card-body">
+                            <div class="result-grid">
+                                <div>
+                                    <p class="section-label">🔗 SUSPICIOUS URLS</p>
+                                    <ul id="urlsList" class="flagged-list"></ul>
+                                </div>
+                                <div>
+                                    <p class="section-label">🚩 FLAGGED KEYWORDS</p>
+                                    <ul id="keywordsList" class="flagged-list"></ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ⑦ Action Buttons -->
+                    <div class="action-buttons" style="padding: 0 0 1.5rem 0;">
+                        <button class="btn-primary" onclick="reportMessage()">
+                            <span class="btn-icon">📝</span> Report This Message
+                        </button>
+                        <button class="btn-secondary" onclick="window.location.href='learn.html'">
+                            <span class="btn-icon">📚</span> Learn More
+                        </button>
+                        <button class="btn-secondary" onclick="openChatbot()">
+                            <span class="btn-icon">💬</span> Ask AI Assistant
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Examples Block -->
+                <div class="feature-block glass-effect">
+                    <div class="block-header">
+                        <h2 data-translate="detector.examplesTitle">💡 Try These Examples</h2>
+                        <p data-translate="detector.examplesSubtitle">Click to load example messages</p>
+                    </div>
+                    <div class="block-content">
+                        <div class="examples-grid">
+                            <div class="example-card scam" onclick="loadExample(this)">
+                                <div class="example-badge">🚨 <span data-translate="detector.scam">Scam</span></div>
+                                <p data-example="URGENT! Your bank account has been suspended. Click here immediately to verify: http://fake-bank.com/verify. Enter your password and OTP now or account will be closed!">
+                                    "URGENT! Your bank account has been suspended..."
+                                </p>
+                            </div>
+                            <div class="example-card scam" onclick="loadExample(this)">
+                                <div class="example-badge">🚨 <span data-translate="detector.scam">Scam</span></div>
+                                <p data-example="Congratulations! You won $10,000 lottery! Send your OTP and bank details to claim prize now. Limited time offer!">
+                                    "Congratulations! You won $10,000 lottery..."
+                                </p>
+                            </div>
+                            <div class="example-card safe" onclick="loadExample(this)">
+                                <div class="example-badge">✅ <span data-translate="detector.safe">Safe</span></div>
+                                <p data-example="Hi! Just wanted to remind you about our meeting tomorrow at 3 PM. Let me know if you need to reschedule. Thanks!">
+                                    "Hi! Just wanted to remind you about our meeting..."
+                                </p>
+                            </div>
+                            <div class="example-card safe" onclick="loadExample(this)">
+                                <div class="example-badge">✅ <span data-translate="detector.safe">Safe</span></div>
+                                <p data-example="Your order #12345 has been shipped and will arrive in 2-3 business days. Track your package at our official website.">
+                                    "Your order #12345 has been shipped..."
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/language.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/detector-enhanced.js"></script>
+<script src="js/floating-back.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOC Dashboard - StaySafe Hub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/soc.css">
+    <script>
+        if (!localStorage.getItem('sessionId') && !localStorage.getItem('username')) {
+            window.location.href = 'login.html';
+        }
+    </script>
+</head>
+<body class="soc-mode">
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <h1 class="glow-text" style="color: var(--soc-neon-cyan);">🛡️ SOC Control Center</h1>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="main.html">Back to Main</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="#" onclick="logout()" class="btn-primary" style="background: transparent; border: 1px solid var(--soc-neon-cyan); color: var(--soc-neon-cyan);">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main SOC Container -->
+    <div class="soc-container">
+        
+        <!-- Left Sidebar: Tools & Scanner -->
+        <aside class="soc-sidebar">
+            <div class="soc-card" style="margin-bottom: 20px;">
+                <div class="soc-header">
+                    <h2>📟 Mobile Link Scanner</h2>
+                </div>
+                <p style="color: rgba(255,255,255,0.7); font-size: 0.9rem; margin-bottom: 15px;">Manually scan an intercepted SMS link or message to calculate risk score.</p>
+                
+                <textarea id="scannerInput" rows="4" style="width: 100%; background: rgba(0,0,0,0.5); border: 1px solid var(--soc-border); color: #fff; padding: 10px; border-radius: 8px; margin-bottom: 15px; font-family: monospace;" placeholder="Paste SMS content or URL here..."></textarea>
+                
+                <button id="scanBtn" class="btn-primary" style="width: 100%; background: var(--soc-neon-blue); color: #000; font-weight: bold; padding: 12px; border: none; border-radius: 8px; cursor: pointer;">Initialize Scan</button>
+            </div>
+
+            <div class="soc-card">
+                <div class="soc-header">
+                    <h2>⛓️ Blockchain Security</h2>
+                </div>
+                <div style="text-align: center; margin-bottom: 15px;">
+                    <div class="status-indicator" style="display: inline-block; margin-right: 5px;"></div>
+                    <span style="color: var(--soc-neon-green); font-weight: bold;">Network Synced</span>
+                </div>
+                
+                <div style="font-size: 0.8rem; color: rgba(255,255,255,0.6); margin-bottom: 5px;">Latest Block Hash:</div>
+                <div class="blockchain-hash" id="latestBlockHash">
+                    0x8f4b2c9...e3a1
+                </div>
+                
+                <div style="font-size: 0.8rem; color: rgba(255,255,255,0.6); margin-top: 15px; margin-bottom: 5px;">Verification Status:</div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                    <span>Integrity</span>
+                    <span style="color: var(--soc-neon-green);">100% Valid</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.9rem; margin-top: 5px;">
+                    <span>Nodes</span>
+                    <span style="color: var(--soc-neon-blue);">24 Active</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Center: Threat Map & Stats -->
+        <main class="soc-main">
+            <div class="soc-card" style="padding: 0; border: none;">
+                <div class="threat-map-container" id="threatMap">
+                    <!-- Map Nodes Injected via JS -->
+                </div>
+            </div>
+
+            <div class="stat-grid">
+                <div class="stat-box">
+                    <div style="color: rgba(255,255,255,0.6); font-size: 0.9rem; text-transform: uppercase;">Active Threats</div>
+                    <div class="stat-value" id="activeThreatsCount">14</div>
+                    <div style="color: var(--soc-neon-red); font-size: 0.8rem;">↑ 12% in last hour</div>
+                </div>
+                <div class="stat-box">
+                    <div style="color: rgba(255,255,255,0.6); font-size: 0.9rem; text-transform: uppercase;">Links Blocked</div>
+                    <div class="stat-value" id="linksBlockedCount" style="color: var(--soc-neon-green);">8,432</div>
+                    <div style="color: var(--soc-neon-green); font-size: 0.8rem;">System Operating Normally</div>
+                </div>
+                <div class="stat-box" style="grid-column: span 2;">
+                    <div style="color: rgba(255,255,255,0.6); font-size: 0.9rem; text-transform: uppercase; margin-bottom: 10px;">Platform Security Score</div>
+                    <div class="risk-meter" style="height: 20px; background: rgba(0,255,136,0.1);">
+                        <div class="risk-meter-fill" style="width: 92%; background: linear-gradient(90deg, #00d9ff, #00ff88);"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: #fff;">
+                        <span>Critical Risk</span>
+                        <span>Highly Secure (92%)</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Sidebar: Live Activity Feed -->
+        <aside class="soc-feed">
+            <div class="soc-card" style="height: 100%;">
+                <div class="soc-header">
+                    <h2>📡 Live Alert Feed</h2>
+                    <span id="feedStatus" style="font-size: 0.8rem; color: var(--soc-neon-blue); display: flex; align-items: center; gap: 5px;">
+                        <span class="status-indicator" style="background: var(--soc-neon-blue); width: 8px; height: 8px;"></span> Polling
+                    </span>
+                </div>
+                
+                <div class="activity-feed" id="activityFeed">
+                    <!-- Feed Items Injected via JS -->
+                    <div style="text-align: center; color: rgba(255,255,255,0.5); padding: 20px;">
+                        Waiting for signals...
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- Cinematic Link Warning Modal -->
+    <div class="cinematic-modal" id="warningModal">
+        <div class="warning-card">
+            <div class="warning-icon-large">⚠️</div>
+            <h1 style="color: var(--soc-neon-red); margin-bottom: 10px; font-size: 2.5rem;">CRITICAL THREAT DETECTED</h1>
+            <p style="color: rgba(255,255,255,0.8); font-size: 1.1rem;">You are attempting to access a highly suspicious link known for phishing and credential theft.</p>
+            
+            <div class="warning-domain" id="warningDomain">
+                http://secure-bank-update.com/kyc
+            </div>
+
+            <div style="text-align: left; margin-top: 30px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                    <span style="color: #fff; font-weight: bold;">Calculated Risk Score</span>
+                    <span style="color: var(--soc-neon-red); font-weight: bold;" id="warningScore">98%</span>
+                </div>
+                <div class="risk-meter">
+                    <div class="risk-meter-fill" id="warningMeter"></div>
+                </div>
+            </div>
+
+            <div class="warning-buttons">
+                <button class="btn-cyber-safe" onclick="closeWarningModal()">← GO BACK TO SAFETY</button>
+                <button class="btn-cyber-danger" id="btnOpenAnyway" disabled>Open Anyway (Wait <span id="countdown">5</span>s)</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/soc-alerts.js"></script>
+<script src="js/floating-back.js"></script>
+</body>
+</html>
+

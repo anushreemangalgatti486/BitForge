@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Test</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #000;
+            color: #fff;
+            font-family: Arial, sans-serif;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        video {
+            width: 100%;
+            border: 2px solid #00d4ff;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .info {
+            background: rgba(0, 212, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        .success {
+            color: #00ff88;
+        }
+        .error {
+            color: #ff0055;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🎬 Video Test Page</h1>
+        
+        <div class="info">
+            <h2>Testing Video Path</h2>
+            <p><strong>Video Location:</strong> images/learningrotated.mp4</p>
+            <p><strong>Expected URL:</strong> http://localhost/cyber%20security/images/learningrotated.mp4</p>
+        </div>
+
+        <h3>Test 1: Direct Video Element</h3>
+        <video controls autoplay loop muted>
+            <source src="images/learningrotated.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+
+        <h3>Test 2: Video with Relative Path (from frontend folder)</h3>
+        <video controls autoplay loop muted>
+            <source src="../images/learningrotated.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+
+        <div class="info">
+            <h3>✅ If you see videos playing above:</h3>
+            <ul>
+                <li>The video file is accessible</li>
+                <li>The path is correct</li>
+                <li>Your browser supports MP4 playback</li>
+            </ul>
+            
+            <h3>❌ If videos don't play:</h3>
+            <ul>
+                <li>Check browser console (F12) for errors</li>
+                <li>Verify file exists at: C:\xampp\htdocs\cyber security\images\learningrotated.mp4</li>
+                <li>Try accessing directly: <a href="images/learningrotated.mp4" target="_blank">Click here to test video URL</a></li>
+                <li>Check XAMPP Apache is running</li>
+            </ul>
+        </div>
+
+        <div class="info">
+            <h3>📋 Next Steps:</h3>
+            <ol>
+                <li>If videos play here, go to: <a href="frontend/learn.html">frontend/learn.html</a></li>
+                <li>Do a hard refresh: <strong>Ctrl + Shift + R</strong> (Windows) or <strong>Cmd + Shift + R</strong> (Mac)</li>
+                <li>The video should appear as background on the learn page</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // Check if videos loaded successfully
+        window.addEventListener('load', function() {
+            const videos = document.querySelectorAll('video');
+            videos.forEach((video, index) => {
+                video.addEventListener('loadeddata', function() {
+                    console.log(`✅ Video ${index + 1} loaded successfully!`);
+                });
+                video.addEventListener('error', function(e) {
+                    console.error(`❌ Video ${index + 1} failed to load:`, e);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

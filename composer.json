@@ -1,0 +1,36 @@
+{
+    "name": "staysafe-hub/platform",
+    "description": "3D Cyber Safety Education and Scam Detection Platform",
+    "type": "project",
+    "require": {
+        "php": ">=7.4",
+        "ext-pdo": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.5",
+        "phpstan/phpstan": "^1.10",
+        "vimeo/psalm": "^5.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "StaySafeHub\\": "backend/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "StaySafeHub\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "test:coverage": "phpunit --coverage-html coverage",
+        "analyse": "phpstan analyse backend tests",
+        "psalm": "psalm"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}

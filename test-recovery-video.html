@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recovery Video Test</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #000;
+            color: #fff;
+            font-family: Arial, sans-serif;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        video {
+            width: 100%;
+            border: 2px solid #ff0055;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .info {
+            background: rgba(255, 0, 85, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #ff0055;
+        }
+        .success {
+            color: #00ff88;
+        }
+        .error {
+            color: #ff0055;
+        }
+        h1 {
+            color: #ff0055;
+            text-shadow: 0 0 10px rgba(255, 0, 85, 0.5);
+        }
+        a {
+            color: #00d4ff;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🆘 Recovery Page Video Test</h1>
+        
+        <div class="info">
+            <h2>Testing "Already Scammed" Video</h2>
+            <p><strong>Video Location:</strong> images/alraedyscamed.mp4</p>
+            <p><strong>Expected URL:</strong> http://localhost/cyber%20security/images/alraedyscamed.mp4</p>
+        </div>
+
+        <h3>Test 1: Direct Video Element</h3>
+        <video controls autoplay loop muted>
+            <source src="images/alraedyscamed.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+
+        <h3>Test 2: Video with Relative Path (from frontend folder)</h3>
+        <video controls autoplay loop muted>
+            <source src="../images/alraedyscamed.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+
+        <div class="info">
+            <h3>✅ If you see videos playing above:</h3>
+            <ul>
+                <li>The "alraedyscamed.mp4" video file is accessible</li>
+                <li>The path is correct</li>
+                <li>Your browser supports MP4 playback</li>
+                <li class="success">✓ Recovery page video background will work!</li>
+            </ul>
+            
+            <h3>❌ If videos don't play:</h3>
+            <ul>
+                <li>Check browser console (F12) for errors</li>
+                <li>Verify file exists at: C:\xampp\htdocs\cyber security\images\alraedyscamed.mp4</li>
+                <li>Try accessing directly: <a href="images/alraedyscamed.mp4" target="_blank">Click here to test video URL</a></li>
+                <li>Check XAMPP Apache is running</li>
+                <li>Verify video file is not corrupted (file size > 0 KB)</li>
+            </ul>
+        </div>
+
+        <div class="info">
+            <h3>📋 Next Steps:</h3>
+            <ol>
+                <li>If videos play here, go to: <a href="frontend/recovery.html">frontend/recovery.html</a></li>
+                <li>Do a hard refresh: <strong>Ctrl + Shift + R</strong> (Windows) or <strong>Cmd + Shift + R</strong> (Mac)</li>
+                <li>The video should appear as background on the recovery page</li>
+                <li>You should see emergency-themed content with red accents</li>
+            </ol>
+        </div>
+
+        <div class="info">
+            <h3>🎨 Expected Result on Recovery Page:</h3>
+            <ul>
+                <li>Animated "Already Scammed" video in background</li>
+                <li>Subtle opacity (25%) with slight blur</li>
+                <li>Dark overlay for text readability</li>
+                <li>Emergency recovery guidance clearly visible</li>
+                <li>Red/orange accent colors for urgency</li>
+                <li>Smooth floating animation</li>
+            </ul>
+        </div>
+
+        <div class="info">
+            <h3>📱 Both Pages Now Have Video Backgrounds:</h3>
+            <ol>
+                <li><a href="frontend/learn.html">Learn Page</a> - learningrotated.mp4 (Blue/Green theme)</li>
+                <li><a href="frontend/recovery.html">Recovery Page</a> - alraedyscamed.mp4 (Red/Orange theme)</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // Check if videos loaded successfully
+        window.addEventListener('load', function() {
+            const videos = document.querySelectorAll('video');
+            videos.forEach((video, index) => {
+                video.addEventListener('loadeddata', function() {
+                    console.log(`✅ Recovery video ${index + 1} loaded successfully!`);
+                    console.log(`Video duration: ${video.duration} seconds`);
+                    console.log(`Video dimensions: ${video.videoWidth}x${video.videoHeight}`);
+                });
+                video.addEventListener('error', function(e) {
+                    console.error(`❌ Recovery video ${index + 1} failed to load:`, e);
+                    console.error('Error details:', video.error);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

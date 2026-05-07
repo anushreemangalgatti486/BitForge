@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recovery Guide - StaySafe Hub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <script>
+        if (!localStorage.getItem('sessionId') && !localStorage.getItem('username')) {
+            window.location.href = 'login.html';
+        }
+    </script>
+</head>
+<body>
+    <nav class="navbar glass-effect">
+        <div class="nav-container">
+            <div class="logo"><h1 class="glow-text">StaySafe Hub</h1></div>
+            <ul class="nav-menu">
+                <li><a href="main.html" data-translate="nav.home">Home</a></li>
+                <li><a href="learn.html" data-translate="nav.learn">Learn</a></li>
+                <li><a href="detector.html" data-translate="nav.detect">Detect Scam</a></li>
+                <li><a href="report.html" data-translate="nav.report">Report</a></li>
+                <li><a href="recovery.html" class="active" data-translate="nav.recovery">Already Scammed?</a></li>
+                <li class="language-selector">
+                    <select id="languageSelect" class="glass-input">
+                        <option value="en">English</option>
+                        <option value="hi">हिंदी</option>
+                        <option value="kn">ಕನ್ನಡ</option>
+                    </select>
+                </li>
+                <li><a href="login.html" class="btn-primary" data-translate="auth.login">Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Video Background -->
+    <div class="video-background-container">
+        <video class="page-background-video" autoplay loop muted playsinline preload="auto">
+            <source src="../images/alraedyscamed.mp4?v=1" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+        <div class="video-overlay"></div>
+    </div>
+
+    <div class="page-container">
+        <div class="container">
+            <div class="page-header">
+                <h1 class="page-title glow-text" data-translate="recovery.title">🆘 Already Scammed?</h1>
+                <p class="page-subtitle" data-translate="recovery.subtitle">Take immediate action to minimize damage and recover</p>
+            </div>
+
+            <div class="content-grid">
+                <!-- Emergency Actions -->
+                <div class="feature-block glass-effect emergency-block">
+                    <div class="block-header">
+                        <h2 data-translate="recovery.immediateTitle">🚨 Immediate Actions Required</h2>
+                        <p data-translate="recovery.immediateSubtitle">Click on your situation for step-by-step recovery guide</p>
+                    </div>
+                    <div class="block-content">
+                        <div class="recovery-grid">
+                            <div class="recovery-card money" onclick="showRecovery('money')">
+                                <div class="recovery-icon">💰</div>
+                                <h3 data-translate="recovery.moneyLost">Lost Money</h3>
+                                <p data-translate="recovery.moneyDesc">Unauthorized transaction or payment made</p>
+                                <span class="recovery-arrow">→</span>
+                            </div>
+
+                            <div class="recovery-card account" onclick="showRecovery('account')">
+                                <div class="recovery-icon">🔐</div>
+                                <h3 data-translate="recovery.accountHacked">Account Hacked</h3>
+                                <p data-translate="recovery.accountDesc">Someone accessed your account</p>
+                                <span class="recovery-arrow">→</span>
+                            </div>
+
+                            <div class="recovery-card data" onclick="showRecovery('data')">
+                                <div class="recovery-icon">📄</div>
+                                <h3 data-translate="recovery.dataShared">Shared Personal Info</h3>
+                                <p data-translate="recovery.dataDesc">Gave away sensitive information</p>
+                                <span class="recovery-arrow">→</span>
+                            </div>
+
+                            <div class="recovery-card otp" onclick="showRecovery('otp')">
+                                <div class="recovery-icon">🔢</div>
+                                <h3 data-translate="recovery.otpShared">Shared OTP/Password</h3>
+                                <p data-translate="recovery.otpDesc">Revealed OTP or password to scammer</p>
+                                <span class="recovery-arrow">→</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Emergency Contacts -->
+                <div class="feature-block glass-effect">
+                    <div class="block-header">
+                        <h2 data-translate="recovery.contactsTitle">📞 Emergency Contacts</h2>
+                        <p data-translate="recovery.contactsSubtitle">Important numbers to call immediately</p>
+                    </div>
+                    <div class="block-content">
+                        <div class="contacts-grid">
+                            <div class="contact-card">
+                                <div class="contact-icon">🚔</div>
+                                <h4 data-translate="recovery.cybercrimeTitle">Cybercrime Helpline</h4>
+                                <a href="tel:1930" class="contact-number">1930</a>
+                                <p data-translate="recovery.cybercrimeDesc">24/7 National helpline</p>
+                            </div>
+
+                            <div class="contact-card">
+                                <div class="contact-icon">🌐</div>
+                                <h4 data-translate="recovery.onlineTitle">Report Online</h4>
+                                <a href="https://cybercrime.gov.in" target="_blank" class="contact-link">cybercrime.gov.in</a>
+                                <p data-translate="recovery.onlineDesc">File online complaint</p>
+                            </div>
+
+                            <div class="contact-card">
+                                <div class="contact-icon">🏦</div>
+                                <h4 data-translate="recovery.bankTitle">Bank Fraud</h4>
+                                <a href="tel:1800" class="contact-number" data-translate="recovery.bankNumber">Your Bank</a>
+                                <p data-translate="recovery.bankDesc">Call your bank immediately</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prevention Tips -->
+                <div class="feature-block glass-effect">
+                    <div class="block-header">
+                        <h2 data-translate="recovery.preventionTitle">🛡️ Prevent Future Scams</h2>
+                        <p data-translate="recovery.preventionSubtitle">Steps to protect yourself going forward</p>
+                    </div>
+                    <div class="block-content">
+                        <div class="prevention-list">
+                            <div class="prevention-item">
+                                <span class="check-icon">✓</span>
+                                <p data-translate="recovery.prevention1">Enable two-factor authentication on all accounts</p>
+                            </div>
+                            <div class="prevention-item">
+                                <span class="check-icon">✓</span>
+                                <p data-translate="recovery.prevention2">Use unique, strong passwords for each account</p>
+                            </div>
+                            <div class="prevention-item">
+                                <span class="check-icon">✓</span>
+                                <p data-translate="recovery.prevention3">Never share OTP, passwords, or PINs with anyone</p>
+                            </div>
+                            <div class="prevention-item">
+                                <span class="check-icon">✓</span>
+                                <p data-translate="recovery.prevention4">Verify sender identity before clicking links</p>
+                            </div>
+                            <div class="prevention-item">
+                                <span class="check-icon">✓</span>
+                                <p data-translate="recovery.prevention5">Keep your devices and apps updated</p>
+                            </div>
+                            <div class="prevention-item">
+                                <span class="check-icon">✓</span>
+                                <p data-translate="recovery.prevention6">Use our Scam Detector to verify suspicious messages</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recovery Modal -->
+    <div id="recoveryModal" class="modal">
+        <div class="modal-content glass-effect">
+            <span class="close-modal" onclick="closeRecoveryModal()">&times;</span>
+            <div id="recoveryContent"></div>
+        </div>
+    </div>
+
+    <script src="js/language.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/recovery-guide.js"></script>
+<script src="js/floating-back.js"></script>
+</body>
+</html>
+

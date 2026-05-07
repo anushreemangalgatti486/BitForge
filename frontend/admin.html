@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel - StaySafe Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --admin-bg: #03050c;
+  --card-bg: rgba(15, 23, 42, 0.4);
+  --border: rgba(0, 212, 255, 0.15);
+  --neon: #00d4ff;
+  --green: #00ff88;
+  --red: #ff3250;
+  --yellow: #febc2e;
+  --orange: #ff9500;
+  --blur: blur(12px);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { 
+  font-family: "Inter", sans-serif; 
+  background: var(--admin-bg); 
+  color: #e2e8f0; 
+  min-height: 100vh; 
+  display: flex;
+  overflow-x: hidden;
+}
+
+#bg-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+}
+
+.sidebar {
+  width: 260px;
+  min-height: 100vh;
+  background: rgba(4, 9, 20, 0.6);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  box-shadow: 5px 0 30px rgba(0, 212, 255, 0.05);
+}
+.sidebar-logo { padding: 2rem 1.5rem; border-bottom: 1px solid var(--border); }
+.sidebar-logo h2 { color: var(--neon); font-size: 1.4rem; font-weight: 800; text-shadow: 0 0 15px rgba(0,212,255,0.6); letter-spacing: 1px; }
+.sidebar-logo p { color: rgba(255,255,255,0.5); font-size: 0.8rem; margin-top: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+.sidebar-nav { flex: 1; padding: 1.5rem 0; }
+.nav-item { 
+  display: flex; align-items: center; gap: 1rem; padding: 1rem 1.5rem; cursor: pointer; 
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-left: 3px solid transparent; color: rgba(255,255,255,0.6); font-weight: 600; font-size: 0.95rem; 
+}
+.nav-item:hover { background: rgba(0,212,255,0.05); color: #fff; border-left-color: rgba(0,212,255,0.5); padding-left: 1.8rem; }
+.nav-item.active { background: linear-gradient(90deg, rgba(0,212,255,0.15) 0%, transparent 100%); color: var(--neon); border-left-color: var(--neon); }
+.nav-item .icon { font-size: 1.2rem; width: 24px; text-align: center; }
+.sidebar-footer { padding: 1.5rem; border-top: 1px solid var(--border); background: rgba(0,0,0,0.2); }
+.admin-badge { display: flex; align-items: center; gap: 0.8rem; }
+.admin-avatar { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, var(--neon), var(--green)); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem; color: #000; box-shadow: 0 0 15px rgba(0,255,136,0.3); }
+.admin-info p { font-size: 0.95rem; font-weight: 700; color: #fff; }
+.admin-info span { font-size: 0.75rem; color: var(--neon); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+.main { margin-left: 260px; flex: 1; padding: 2rem 3rem; min-height: 100vh; position: relative; z-index: 1; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+.topbar h1 { font-size: 1.8rem; color: #fff; font-weight: 800; letter-spacing: 0.5px; }
+.topbar-right { display: flex; gap: 1rem; align-items: center; }
+.live-badge { display: flex; align-items: center; gap: 0.5rem; background: rgba(0,255,136,0.1); border: 1px solid rgba(0,255,136,0.4); padding: 0.4rem 1rem; border-radius: 99px; font-size: 0.8rem; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 10px rgba(0,255,136,0.2) inset; }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: pulse 1.5s infinite; box-shadow: 0 0 8px var(--green); }
+@keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.4); } }
+.btn-logout { background: rgba(255,50,80,0.1); border: 1px solid rgba(255,50,80,0.4); color: var(--red); padding: 0.5rem 1.25rem; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: all 0.3s; }
+.btn-logout:hover { background: var(--red); color: #fff; box-shadow: 0 0 15px rgba(255,50,80,0.5); }
+
+.section { display: none; animation: fadeIn 0.4s ease-out forwards; }
+.section.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+.stat-card { background: var(--card-bg); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s; position: relative; overflow: hidden; transform-style: preserve-3d; }
+.stat-card::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: linear-gradient(90deg, transparent, var(--neon), transparent); opacity: 0; transition: opacity 0.3s; }
+.stat-card:hover { transform: translateY(-5px); border-color: rgba(0,212,255,0.4); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+.stat-card:hover::before { opacity: 1; }
+.stat-card .stat-icon { font-size: 2rem; margin-bottom: 1rem; opacity: 0.8; }
+.stat-card .stat-value { font-size: 2.5rem; font-weight: 800; line-height: 1; margin-bottom: 0.5rem; }
+.stat-card .stat-label { font-size: 0.8rem; color: rgba(255,255,255,0.6); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+.stat-card.blue .stat-value { color: var(--neon); text-shadow: 0 0 15px rgba(0,212,255,0.4); }
+.stat-card.green .stat-value { color: var(--green); text-shadow: 0 0 15px rgba(0,255,136,0.4); }
+.stat-card.red .stat-value { color: var(--red); text-shadow: 0 0 15px rgba(255,50,80,0.4); }
+.stat-card.yellow .stat-value { color: var(--yellow); text-shadow: 0 0 15px rgba(254,188,46,0.4); }
+.stat-card.orange .stat-value { color: var(--orange); text-shadow: 0 0 15px rgba(255,149,0,0.4); }
+
+.card { background: var(--card-bg); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+.card-header { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.3); }
+.card-header h3 { font-size: 1.1rem; font-weight: 700; color: #fff; letter-spacing: 0.5px; }
+.card-header .card-actions { display: flex; gap: 0.75rem; }
+.search-box { background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem 1rem; color: #fff; font-size: 0.9rem; width: 250px; font-family: inherit; transition: border-color 0.3s; }
+.search-box:focus { outline: none; border-color: var(--neon); box-shadow: 0 0 10px rgba(0,212,255,0.2); }
+.filter-select { background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem 1rem; color: #fff; font-size: 0.9rem; font-family: inherit; cursor: pointer; }
+.filter-select option { background: #0f1729; }
+
+table { width: 100%; border-collapse: collapse; }
+th { padding: 1rem 1.5rem; text-align: left; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.5); border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.2); }
+td { padding: 1.25rem 1.5rem; font-size: 0.9rem; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.03); }
+
+.badge { display: inline-block; padding: 0.3rem 0.8rem; border-radius: 99px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+.badge-pending { background: rgba(254,188,46,0.1); color: var(--yellow); border: 1px solid rgba(254,188,46,0.3); box-shadow: 0 0 10px rgba(254,188,46,0.1); }
+.badge-reviewed { background: rgba(0,212,255,0.1); color: var(--neon); border: 1px solid rgba(0,212,255,0.3); box-shadow: 0 0 10px rgba(0,212,255,0.1); }
+.badge-resolved { background: rgba(0,255,136,0.1); color: var(--green); border: 1px solid rgba(0,255,136,0.3); box-shadow: 0 0 10px rgba(0,255,136,0.1); }
+.badge-rejected { background: rgba(255,50,80,0.1); color: var(--red); border: 1px solid rgba(255,50,80,0.3); box-shadow: 0 0 10px rgba(255,50,80,0.1); }
+.badge-admin { background: rgba(255,149,0,0.1); color: var(--orange); border: 1px solid rgba(255,149,0,0.3); }
+.badge-user { background: rgba(0,212,255,0.1); color: var(--neon); border: 1px solid rgba(0,212,255,0.3); }
+
+.btn-sm { padding: 0.4rem 1rem; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; border: 1px solid; transition: all 0.3s; font-family: inherit; }
+.btn-reply { background: rgba(0,212,255,0.1); border-color: rgba(0,212,255,0.4); color: var(--neon); }
+.btn-reply:hover { background: var(--neon); color: #000; box-shadow: 0 0 15px rgba(0,212,255,0.4); }
+.btn-delete { background: rgba(255,50,80,0.1); border-color: rgba(255,50,80,0.4); color: var(--red); }
+.btn-delete:hover { background: var(--red); color: #fff; box-shadow: 0 0 15px rgba(255,50,80,0.4); }
+.btn-view { background: rgba(0,255,136,0.1); border-color: rgba(0,255,136,0.4); color: var(--green); }
+.btn-view:hover { background: var(--green); color: #000; box-shadow: 0 0 15px rgba(0,255,136,0.4); }
+
+.msg-preview { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: rgba(255,255,255,0.7); }
+
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); z-index: 1000; display: none; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; animation: fadeIn 0.3s ease-out; }
+.modal { background: rgba(10, 15, 30, 0.95); border: 1px solid var(--border); border-radius: 20px; width: min(650px, 95vw); max-height: 85vh; overflow-y: auto; padding: 2rem; box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 30px rgba(0,212,255,0.1) inset; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1rem; }
+.modal-header h3 { font-size: 1.3rem; color: var(--neon); font-weight: 800; letter-spacing: 0.5px; }
+.modal-close { background: none; border: none; color: rgba(255,255,255,0.5); font-size: 1.6rem; cursor: pointer; line-height: 1; transition: color 0.2s; }
+.modal-close:hover { color: #fff; }
+.modal-field { margin-bottom: 1.25rem; }
+.modal-field label { display: block; font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; }
+.modal-field p { font-size: 0.95rem; color: #fff; line-height: 1.6; background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.05); }
+.modal-field textarea, .modal-field select { width: 100%; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 1rem; color: #fff; font-size: 0.95rem; font-family: inherit; transition: border-color 0.3s; }
+.modal-field textarea { resize: vertical; min-height: 120px; }
+.modal-field textarea:focus, .modal-field select:focus { outline: none; border-color: var(--neon); box-shadow: 0 0 15px rgba(0,212,255,0.1); }
+.modal-field select option { background: #0f1729; }
+.modal-actions { display: flex; gap: 1rem; margin-top: 2rem; justify-content: flex-end; }
+.btn-primary-sm { background: linear-gradient(135deg, var(--neon), var(--green)); color: #000; border: none; padding: 0.75rem 1.5rem; border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1px; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 0 15px rgba(0,255,136,0.3); }
+.btn-primary-sm:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(0,255,136,0.5); }
+.btn-cancel { background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 0.75rem 1.5rem; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.95rem; transition: background 0.2s; }
+.btn-cancel:hover { background: rgba(255,255,255,0.05); }
+
+.chain-block { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; position: relative; overflow: hidden; transition: transform 0.2s; }
+.chain-block:hover { transform: translateX(5px); border-color: var(--border); }
+.chain-block::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(180deg, var(--neon), var(--green)); }
+.chain-block-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+.block-index { font-size: 0.8rem; color: var(--neon); font-family: "Courier New", Courier, monospace; font-weight: 800; letter-spacing: 1px; }
+.block-time { font-size: 0.75rem; color: rgba(255,255,255,0.4); }
+.block-hash { font-family: "Courier New", Courier, monospace; font-size: 0.75rem; color: rgba(255,255,255,0.5); word-break: break-all; margin-bottom: 0.5rem; line-height: 1.4; }
+.block-hash span { color: var(--yellow); font-weight: 700; }
+.block-data { font-size: 0.85rem; color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.03); padding: 0.5rem; border-radius: 6px; }
+.chain-connector { text-align: center; color: rgba(0,212,255,0.3); font-size: 0.9rem; margin: 0.25rem 0; }
+
+.log-item { display: flex; gap: 1.25rem; padding: 1rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.log-item:last-child { border-bottom: none; }
+.log-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 700; flex-shrink: 0; background: linear-gradient(135deg, rgba(0,212,255,0.2), rgba(0,255,136,0.1)); border: 1px solid rgba(0,212,255,0.3); color: #fff; }
+.log-content { flex: 1; }
+.log-action { font-size: 0.9rem; font-weight: 700; color: #fff; letter-spacing: 0.5px; }
+.log-meta { font-size: 0.8rem; color: rgba(255,255,255,0.5); margin-top: 0.25rem; }
+.log-hash { font-family: "Courier New", Courier, monospace; font-size: 0.75rem; color: rgba(0,212,255,0.6); margin-top: 0.4rem; background: rgba(0,0,0,0.3); padding: 0.25rem 0.5rem; border-radius: 4px; display: inline-block; }
+
+.chart-bar-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem; }
+.chart-bar-label { width: 130px; font-size: 0.85rem; font-weight: 600; color: rgba(255,255,255,0.8); text-align: right; flex-shrink: 0; text-transform: capitalize; }
+.chart-bar-track { flex: 1; height: 12px; background: rgba(0,0,0,0.5); border-radius: 99px; overflow: hidden; box-shadow: inset 0 2px 5px rgba(0,0,0,0.5); }
+.chart-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--neon), var(--green)); transition: width 1s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 0 10px rgba(0,255,136,0.5); }
+.chart-bar-val { width: 45px; font-size: 0.85rem; color: var(--neon); font-weight: 800; }
+
+.pagination { display: flex; gap: 0.5rem; justify-content: flex-end; padding: 1.25rem 1.5rem; border-top: 1px solid var(--border); background: rgba(0,0,0,0.2); }
+.page-btn { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.6); padding: 0.4rem 0.8rem; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: all 0.2s; }
+.page-btn:hover, .page-btn.active { background: rgba(0,212,255,0.15); border-color: var(--neon); color: var(--neon); box-shadow: 0 0 10px rgba(0,212,255,0.2); }
+
+.toast { position: fixed; bottom: 2rem; right: 2rem; background: rgba(10, 15, 30, 0.95); backdrop-filter: blur(10px); border: 1px solid var(--green); border-radius: 12px; padding: 1rem 1.5rem; font-size: 0.95rem; font-weight: 600; color: var(--green); z-index: 9999; transform: translateY(100px); opacity: 0; transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55); box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 20px rgba(0,255,136,0.2); }
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.error { border-color: var(--red); color: var(--red); box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 20px rgba(255,50,80,0.2); }
+
+@media(max-width: 768px) {
+  .sidebar { width: 70px; }
+  .sidebar-logo p, .nav-item span, .admin-info { display: none; }
+  .sidebar-logo h2 { font-size: 1rem; }
+  .main { margin-left: 70px; padding: 1rem; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .card-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+  .search-box, .filter-select { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<aside class="sidebar">
+  <div class="sidebar-logo"><h2>StaySafe</h2><p>Control Center</p></div>
+  <nav class="sidebar-nav">
+    <div class="nav-item active" onclick="showSection('dashboard')"><span class="icon">📊</span><span>Dashboard</span></div>
+    <div class="nav-item" onclick="showSection('users')"><span class="icon">👥</span><span>Users</span></div>
+    <div class="nav-item" onclick="showSection('reports')"><span class="icon">🛡️</span><span>Reports</span></div>
+    <div class="nav-item" onclick="showSection('blockchain')"><span class="icon">⛓️</span><span>Blockchain</span></div>
+    <div class="nav-item" onclick="showSection('activity')"><span class="icon">📝</span><span>Activity Log</span></div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="admin-badge">
+      <div class="admin-avatar" id="adminAvatar">A</div>
+      <div class="admin-info"><p id="adminName">Admin</p><span>Administrator</span></div>
+    </div>
+  </div>
+</aside>
+<main class="main">
+  <div class="topbar">
+    <h1 id="pageTitle">Dashboard</h1>
+    <div class="topbar-right">
+      <div class="live-badge"><div class="live-dot"></div> SYNCED</div>
+      <button class="btn-logout" onclick="adminLogout()">Logout</button>
+    </div>
+  </div>
+  <div id="section-dashboard" class="section active">
+    <div class="stats-grid">
+      <div class="stat-card blue"><div class="stat-icon">👥</div><div class="stat-value" id="s-users">-</div><div class="stat-label">Total Users</div></div>
+      <div class="stat-card green"><div class="stat-icon">🛡️</div><div class="stat-value" id="s-reports">-</div><div class="stat-label">Total Reports</div></div>
+      <div class="stat-card yellow"><div class="stat-icon">⏳</div><div class="stat-value" id="s-pending">-</div><div class="stat-label">Pending</div></div>
+      <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-value" id="s-resolved">-</div><div class="stat-label">Resolved</div></div>
+      <div class="stat-card orange"><div class="stat-icon">⛓️</div><div class="stat-value" id="s-blockchain">-</div><div class="stat-label">Blockchain</div></div>
+      <div class="stat-card blue"><div class="stat-icon">📈</div><div class="stat-value" id="s-newusers">-</div><div class="stat-label">New Users 7d</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem">
+      <div class="card"><div class="card-header"><h3>Scam Type Breakdown</h3></div><div style="padding:1.5rem" id="scamChart"></div></div>
+      <div class="card"><div class="card-header"><h3>Latest Blockchain Blocks</h3></div><div style="padding:1.5rem;max-height:300px;overflow-y:auto" id="dashChain"></div></div>
+    </div>
+    <div class="card" style="margin-top:1rem"><div class="card-header"><h3>Recent Activity</h3></div><div style="padding:1.5rem;max-height:300px;overflow-y:auto" id="dashActivity"></div></div>
+  </div>
+  <div id="section-users" class="section">
+    <div class="card">
+      <div class="card-header"><h3>All Users</h3><div class="card-actions"><input class="search-box" id="userSearch" placeholder="Search users..." oninput="searchUsers()"></div></div>
+      <div style="overflow-x: auto;">
+      <table><thead><tr><th>#</th><th>Username</th><th>Email</th><th>Role</th><th>Joined</th><th>Last Login</th><th>Actions</th></tr></thead>
+      <tbody id="usersTable"><tr><td colspan="7" style="text-align:center;padding:3rem;color:rgba(255,255,255,.4)">Loading...</td></tr></tbody></table>
+      </div>
+      <div class="pagination" id="usersPagination"></div>
+    </div>
+  </div>
+  <div id="section-reports" class="section">
+    <div class="card">
+      <div class="card-header"><h3>Fraud Reports</h3><div class="card-actions"><select class="filter-select" id="reportFilter" onchange="loadReports()"><option value="">All Status</option><option value="pending">Pending</option><option value="reviewed">Reviewed</option><option value="resolved">Resolved</option><option value="rejected">Rejected</option></select></div></div>
+      <div style="overflow-x: auto;">
+      <table><thead><tr><th>#</th><th>User</th><th>Scam Type</th><th>Message</th><th>Status</th><th>Submitted</th><th>Actions</th></tr></thead>
+      <tbody id="reportsTable"><tr><td colspan="7" style="text-align:center;padding:3rem;color:rgba(255,255,255,.4)">Loading...</td></tr></tbody></table>
+      </div>
+      <div class="pagination" id="reportsPagination"></div>
+    </div>
+  </div>
+  <div id="section-blockchain" class="section">
+    <div class="card">
+      <div class="card-header"><h3>Blockchain Scam Registry</h3><div class="live-badge"><div class="live-dot"></div> Immutable Ledger</div></div>
+      <div style="padding:1.5rem" id="blockchainList"><p style="color:rgba(255,255,255,.4);text-align:center;padding:3rem">Loading...</p></div>
+      <div class="pagination" id="blockchainPagination"></div>
+    </div>
+  </div>
+  <div id="section-activity" class="section">
+    <div class="card">
+      <div class="card-header"><h3>Admin Activity Log (Blockchain-Verified)</h3><div class="live-badge"><div class="live-dot"></div> Tamper-Proof</div></div>
+      <div style="padding:1.5rem;max-height:600px;overflow-y:auto" id="activityList"><p style="color:rgba(255,255,255,.4);text-align:center;padding:3rem">Loading...</p></div>
+      <div class="pagination" id="activityPagination"></div>
+    </div>
+  </div>
+</main>
+<div class="modal-overlay" id="replyModal">
+  <div class="modal">
+    <div class="modal-header"><h3>Reply to Report</h3><button class="modal-close" onclick="closeModal('replyModal')">&times;</button></div>
+    <div class="modal-field"><label>Reporter</label><p id="modal-reporter">-</p></div>
+    <div class="modal-field"><label>Scam Type</label><p id="modal-scamtype">-</p></div>
+    <div class="modal-field"><label>Message</label><p id="modal-message" style="max-height:150px;overflow-y:auto">-</p></div>
+    <div class="modal-field"><label>Your Reply</label><textarea id="replyText" placeholder="Type your response..."></textarea></div>
+    <div class="modal-field"><label>Update Status</label><select id="replyStatus"><option value="reviewed">Reviewed</option><option value="resolved">Resolved</option><option value="rejected">Rejected</option><option value="pending">Pending</option></select></div>
+    <div class="modal-actions"><button class="btn-cancel" onclick="closeModal('replyModal')">Cancel</button><button class="btn-primary-sm" onclick="submitReply()">Send Reply</button></div>
+  </div>
+</div>
+<div class="modal-overlay" id="viewModal">
+  <div class="modal">
+    <div class="modal-header"><h3>Report Details</h3><button class="modal-close" onclick="closeModal('viewModal')">&times;</button></div>
+    <div id="viewModalContent"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- 3D Background Script using Three.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// 3D Animation Background
+const init3DBackground = () => {
+  const canvas = document.getElementById('bg-canvas');
+  const scene = new THREE.Scene();
+  // Deep space color
+  scene.background = new THREE.Color(0x02040a);
+  // Fog for depth
+  scene.fog = new THREE.FogExp2(0x02040a, 0.0015);
+
+  const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.z = 40;
+  camera.position.y = 10;
+  camera.lookAt(0, 0, 0);
+
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  // Cyber Grid
+  const gridHelper = new THREE.GridHelper(200, 100, 0x00d4ff, 0x001a33);
+  gridHelper.position.y = -15;
+  scene.add(gridHelper);
+
+  // Floating Data Nodes
+  const geometry = new THREE.BufferGeometry();
+  const particleCount = 600;
+  const positions = new Float32Array(particleCount * 3);
+  const colors = new Float32Array(particleCount * 3);
+  const color1 = new THREE.Color(0x00d4ff); // Neon blue
+  const color2 = new THREE.Color(0x00ff88); // Neon green
+
+  for (let i = 0; i < particleCount * 3; i += 3) {
+    positions[i] = (Math.random() - 0.5) * 150;
+    positions[i + 1] = (Math.random() - 0.5) * 100;
+    positions[i + 2] = (Math.random() - 0.5) * 150;
+
+    const mixedColor = Math.random() > 0.5 ? color1 : color2;
+    colors[i] = mixedColor.r;
+    colors[i + 1] = mixedColor.g;
+    colors[i + 2] = mixedColor.b;
+  }
+
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+  const material = new THREE.PointsMaterial({
+    size: 0.8,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.8,
+    blending: THREE.AdditiveBlending
+  });
+
+  const particles = new THREE.Points(geometry, material);
+  scene.add(particles);
+
+  // Mouse interaction
+  let mouseX = 0;
+  let mouseY = 0;
+  document.addEventListener('mousemove', (e) => {
+    mouseX = (e.clientX - window.innerWidth / 2) * 0.05;
+    mouseY = (e.clientY - window.innerHeight / 2) * 0.05;
+  });
+
+  // Animation Loop
+  const animate = () => {
+    requestAnimationFrame(animate);
+
+    // Rotate particles slowly
+    particles.rotation.y += 0.001;
+    particles.rotation.x += 0.0005;
+
+    // Move grid
+    gridHelper.position.z = (gridHelper.position.z + 0.1) % 2;
+
+    // Camera follow mouse slightly
+    camera.position.x += (mouseX - camera.position.x) * 0.05;
+    camera.position.y += (-mouseY + 10 - camera.position.y) * 0.05;
+    camera.lookAt(0, 0, 0);
+
+    renderer.render(scene, camera);
+  };
+
+  animate();
+
+  // Handle Resize
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+};
+
+init3DBackground();
+</script>
+
+<script>
+const API = '../backend/api/reports_api.php';
+let currentReportId = null;
+let usersPage=0, reportsPage=0, chainPage=0, activityPage=0;
+const PAGE_SIZE=20;
+
+function getSession(){ return localStorage.getItem('sessionId') || ''; }
+
+async function apiFetch(action, params={}, method='GET', body=null) {
+  try {
+    const url = new URL(API, location.origin);
+    url.searchParams.set('action', action);
+    Object.entries(params).forEach(([k,v]) => url.searchParams.set(k,v));
+    const opts = {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + getSession(),
+        'X-Session-Id': getSession() // Fallback
+      }
+    };
+    if (body) opts.body = JSON.stringify(body);
+    const r = await fetch(url, opts);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } catch (e) {
+    console.error('API error:', e.message);
+    throw e;
+  }
+}
+
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  currentSection = name;
+  const titles = {dashboard: 'Dashboard', users: 'All Users', reports: 'Fraud Reports', blockchain: 'Blockchain Registry', activity: 'Activity Log'};
+  document.getElementById('pageTitle').textContent = titles[name] || name;
+  if(name === 'users') loadUsers();
+  if(name === 'reports') loadReports();
+  if(name === 'blockchain') loadBlockchain();
+  if(name === 'activity') loadActivity();
+}
+
+function fmtDate(d) {
+  if (!d) return '-';
+  return new Date(d).toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'});
+}
+function truncate(s, n=60) { return s && s.length > n ? s.slice(0,n) + '...' : (s || '-'); }
+function badge(status) { return '<span class="badge badge-' + status + '">' + status + '</span>'; }
+
+async function loadDashboard() {
+  try {
+    const d = await apiFetch('stats');
+    if (!d.success) return;
+    const s = d.stats;
+    document.getElementById('s-users').textContent = s.total_users;
+    document.getElementById('s-reports').textContent = s.total_reports;
+    document.getElementById('s-pending').textContent = s.pending_reports;
+    document.getElementById('s-resolved').textContent = s.resolved_reports;
+    document.getElementById('s-blockchain').textContent = s.blockchain_entries;
+    document.getElementById('s-newusers').textContent = s.new_users_7d;
+    
+    const chart = document.getElementById('scamChart');
+    const max = Math.max(...(s.scam_type_breakdown||[]).map(x => x.cnt), 1);
+    chart.innerHTML = (s.scam_type_breakdown||[]).map(x => 
+      `<div class="chart-bar-row">
+        <div class="chart-bar-label">${x.scam_type}</div>
+        <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${(x.cnt/max*100)}%"></div></div>
+        <div class="chart-bar-val">${x.cnt}</div>
+      </div>`).join('') || '<p style="color:rgba(255,255,255,.3)">No data</p>';
+      
+    const bc = await apiFetch('blockchain', {limit:5});
+    renderMiniChain(bc.blocks || []);
+    
+    const ac = await apiFetch('activity', {limit:8});
+    renderMiniActivity(ac.logs || []);
+  } catch(e) { console.warn('Dashboard error'); }
+}
+
+function renderMiniChain(blocks) {
+  const el = document.getElementById('dashChain');
+  if(!blocks.length) { el.innerHTML = '<p style="color:rgba(255,255,255,.3);font-size:.85rem;text-align:center">No blockchain entries yet</p>'; return; }
+  el.innerHTML = blocks.map((b,i) => 
+    `<div class="chain-block">
+      <div class="chain-block-header"><span class="block-index">BLOCK #${b.block_index}</span><span class="block-time">${fmtDate(b.first_seen)}</span></div>
+      <div class="block-hash"><span>HASH:</span> ${b.block_hash.slice(0,32)}...</div>
+      <div class="block-data">Risk: ${b.risk_score}% | Verified: ${b.verification_count}x</div>
+    </div>${i < blocks.length-1 ? '<div class="chain-connector">|</div>' : ''}`).join('');
+}
+
+function renderMiniActivity(logs) {
+  const el = document.getElementById('dashActivity');
+  if(!logs.length) { el.innerHTML = '<p style="color:rgba(255,255,255,.3);font-size:.85rem;text-align:center">No activity yet</p>'; return; }
+  el.innerHTML = logs.map(l => 
+    `<div class="log-item">
+      <div class="log-icon">${l.action.slice(0,1).toUpperCase()}</div>
+      <div class="log-content">
+        <div class="log-action">${l.action.replace(/_/g,' ')}</div>
+        <div class="log-meta">${l.admin_name} - ${fmtDate(l.created_at)}</div>
+        <div class="log-hash">${l.block_hash.slice(0,40)}...</div>
+      </div>
+    </div>`).join('');
+}
+
+async function loadUsers(page=0) {
+  usersPage = page;
+  const search = document.getElementById('userSearch').value;
+  try {
+    const d = await apiFetch('users', {limit:PAGE_SIZE, offset:page*PAGE_SIZE, search});
+    if(!d.success) return;
+    const tb = document.getElementById('usersTable');
+    if(!d.users.length) { tb.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:rgba(255,255,255,.3)">No users found</td></tr>'; return; }
+    tb.innerHTML = d.users.map((u,i) => 
+      `<tr>
+        <td>${page*PAGE_SIZE+i+1}</td>
+        <td><strong>${u.username}</strong></td>
+        <td>${u.email}</td>
+        <td>${badge(u.role)}</td>
+        <td>${fmtDate(u.created_at)}</td>
+        <td>${fmtDate(u.last_login)}</td>
+        <td><button class="btn-sm btn-delete" onclick="deleteUser(${u.user_id},'${u.username}')">Delete</button></td>
+      </tr>`).join('');
+    renderPagination('usersPagination', d.total, page, loadUsers);
+  } catch(e) {}
+}
+
+function searchUsers() { loadUsers(0); }
+
+async function deleteUser(id, name) {
+  if(!confirm(`Delete user "${name}"? This cannot be undone.`)) return;
+  try {
+    const d = await apiFetch('delete_user', {}, 'POST', {user_id:id});
+    showToast(d.success ? 'User deleted' : d.message, !d.success);
+    if(d.success) loadUsers(usersPage);
+  } catch(e) {}
+}
+
+async function loadReports(page=0) {
+  reportsPage = page;
+  const statusFilter = document.getElementById('reportFilter').value;
+  
+  let reports = [];
+  let total = 0;
+
+  try {
+    const d = await apiFetch('reports', {limit:PAGE_SIZE, offset:page*PAGE_SIZE, status: statusFilter});
+    if(d.success) {
+      reports = d.reports;
+      total = d.total;
+    }
+  } catch(e) {}
+
+  // Merge LocalStorage Reports (Fallback)
+  let local = JSON.parse(localStorage.getItem('local_reports') || '[]');
+  if (statusFilter) {
+      local = local.filter(r => r.status === statusFilter);
+  }
+  
+  // Combine, avoiding duplicates
+  local.forEach(lr => {
+      if(!reports.find(r => String(r.report_id) === String(lr.report_id))) {
+          reports.unshift(lr);
+          total++;
+      }
+  });
+
+  const tb = document.getElementById('reportsTable');
+  if(!reports.length) { 
+      tb.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:rgba(255,255,255,.3)">No reports found</td></tr>'; 
+      return; 
+  }
+
+  // Update Top Stats
+  const pendingCount = reports.filter(r => r.status === 'pending').length;
+  document.getElementById('stat-pending').textContent = pendingCount;
+  document.getElementById('stat-reports').textContent = reports.length;
+
+  tb.innerHTML = reports.slice(page*PAGE_SIZE, (page+1)*PAGE_SIZE).map((r,i) => 
+    `<tr>
+      <td>${page*PAGE_SIZE+i+1}</td>
+      <td><strong>${r.username||r.name||'Anonymous'}</strong></td>
+      <td>${r.scam_type}</td>
+      <td class="msg-preview">${truncate(r.message_content, 50)}</td>
+      <td>${badge(r.status||'pending')}</td>
+      <td>${fmtDate(r.created_at)}</td>
+      <td style="display:flex;gap:.5rem">
+        <button class="btn-sm btn-view" onclick="viewReport(${r.report_id})">View</button>
+        <button class="btn-sm btn-reply" onclick="openReply(${r.report_id})">Reply</button>
+      </td>
+    </tr>`).join('');
+  
+  renderPagination('reportsPagination', total, page, loadReports);
+  window._reportsCache = reports;
+}
+
+function openReply(id) {
+  currentReportId = id;
+  const r = (window._reportsCache||[]).find(x => x.report_id == id) || {};
+  document.getElementById('modal-reporter').textContent = r.username||r.name||'Anonymous';
+  document.getElementById('modal-scamtype').textContent = r.scam_type||'-';
+  document.getElementById('modal-message').textContent = r.message_content||'-';
+  document.getElementById('replyText').value = '';
+  document.getElementById('replyStatus').value = 'reviewed';
+  document.getElementById('replyModal').classList.add('open');
+}
+
+async function submitReply() {
+  const text = document.getElementById('replyText').value.trim();
+  const status = document.getElementById('replyStatus').value;
+  if(!text) { showToast('Please enter a reply', true); return; }
+  
+  let success = false;
+  try {
+    const d = await apiFetch('reply', {}, 'POST', {report_id:currentReportId, reply_text:text, status});
+    if(d.success) success = true;
+  } catch(e) {}
+
+  // ALWAYS update localStorage fallback so cross-tab works instantly
+  let local = JSON.parse(localStorage.getItem('local_reports') || '[]');
+  let idx = local.findIndex(r => String(r.report_id) === String(currentReportId));
+  if (idx !== -1) {
+      local[idx].admin_reply = text;
+      local[idx].status = status;
+      local[idx].replied_at = new Date().toISOString();
+      local[idx].replied_by_name = 'Admin';
+      localStorage.setItem('local_reports', JSON.stringify(local));
+      success = true;
+  }
+
+  if(success) {
+      showToast('Reply sent! User will see it in real-time.');
+      closeModal('replyModal');
+      loadReports(reportsPage);
+  } else {
+      showToast('Failed to send reply.', true);
+  }
+}
+
+async function viewReport(id) {
+  const r = (window._reportsCache||[]).find(x => x.report_id == id);
+  if(!r) return;
+  document.getElementById('viewModalContent').innerHTML = `
+    <div class="modal-field"><label>Reporter</label><p>${r.username||r.name||'Anonymous'}</p></div>
+    <div class="modal-field"><label>Email</label><p>${r.email||'-'}</p></div>
+    <div class="modal-field"><label>Scam Type</label><p>${r.scam_type}</p></div>
+    <div class="modal-field"><label>Status</label><p>${badge(r.status||'pending')}</p></div>
+    <div class="modal-field"><label>Submitted</label><p>${fmtDate(r.created_at)}</p></div>
+    <div class="modal-field"><label>Message</label><p style="max-height:150px;overflow-y:auto">${r.message_content}</p></div>
+    ${r.latest_reply ? `<div class="modal-field"><label>Admin Reply</label><p>${r.latest_reply}</p></div>` : ''}
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('viewModal')">Close</button>
+      <button class="btn-primary-sm" onclick="closeModal('viewModal');openReply(${r.report_id})">Reply</button>
+    </div>
+  `;
+  document.getElementById('viewModal').classList.add('open');
+}
+
+async function loadBlockchain(page=0) {
+  chainPage = page;
+  try {
+    const d = await apiFetch('blockchain', {limit:PAGE_SIZE, offset:page*PAGE_SIZE});
+    if(!d.success) return;
+    const el = document.getElementById('blockchainList');
+    if(!d.blocks.length) { el.innerHTML = '<p style="color:rgba(255,255,255,.4);text-align:center;padding:3rem">No blockchain entries yet. Scams with risk score > 70 are logged automatically.</p>'; return; }
+    el.innerHTML = d.blocks.map((b,i) => `
+      <div class="chain-block">
+        <div class="chain-block-header"><span class="block-index">BLOCK #${b.block_index}</span><span class="block-time">${fmtDate(b.first_seen)}</span></div>
+        <div class="block-hash"><span>HASH:</span> ${b.block_hash}</div>
+        <div class="block-hash"><span>PREV:</span> ${b.prev_hash}</div>
+        <div class="block-hash"><span>TX:</span> ${b.transaction_hash}</div>
+        <div class="block-data" style="margin-top:0.75rem">Risk: <strong style="color:var(--red)">${b.risk_score}%</strong> | Verified: <strong style="color:var(--green)">${b.verification_count}x</strong></div>
+      </div>${i < d.blocks.length-1 ? '<div class="chain-connector">| (linked)</div>' : ''}
+    `).join('');
+    renderPagination('blockchainPagination', d.total, page, loadBlockchain);
+  } catch(e) {}
+}
+
+async function loadActivity(page=0) {
+  activityPage = page;
+  try {
+    const d = await apiFetch('activity', {limit:PAGE_SIZE, offset:page*PAGE_SIZE});
+    if(!d.success) return;
+    const el = document.getElementById('activityList');
+    if(!d.logs.length) { el.innerHTML = '<p style="color:rgba(255,255,255,.4);text-align:center;padding:3rem">No activity logged yet</p>'; return; }
+    el.innerHTML = d.logs.map(l => `
+      <div class="log-item">
+        <div class="log-icon">${l.action.slice(0,1).toUpperCase()}</div>
+        <div class="log-content">
+          <div class="log-action">${l.action.replace(/_/g,' ').toUpperCase()}</div>
+          <div class="log-meta">Admin: ${l.admin_name} | ${fmtDate(l.created_at)}</div>
+          ${l.details ? `<div class="log-meta" style="color:#fff">${l.details}</div>` : ''}
+          <div class="log-hash">Block #${l.block_index} | ${l.block_hash}</div>
+        </div>
+      </div>
+    `).join('');
+    renderPagination('activityPagination', d.total, page, loadActivity);
+  } catch(e) {}
+}
+
+function renderPagination(cid, total, cur, fn) {
+  const pages = Math.ceil(total/PAGE_SIZE);
+  if(pages <= 1) { document.getElementById(cid).innerHTML = ''; return; }
+  let h = '';
+  for(let i=0; i<pages; i++) {
+    h += `<button class="page-btn ${i===cur ? 'active' : ''}" onclick="${fn.name}(${i})">${i+1}</button>`;
+  }
+  document.getElementById(cid).innerHTML = h;
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function showToast(msg, isError=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isError ? ' error' : '');
+  setTimeout(() => t.className = 'toast', 3500);
+}
+function adminLogout() { localStorage.clear(); window.location.href = 'login.html'; }
+
+// Init setup and SSE Stream
+document.addEventListener('DOMContentLoaded', () => {
+  const role = localStorage.getItem('role');
+  if(role !== 'admin') { window.location.href = 'login.html'; return; }
+  
+  const name = localStorage.getItem('username') || 'Admin';
+  document.getElementById('adminName').textContent = name;
+  document.getElementById('adminAvatar').textContent = name.slice(0,1).toUpperCase();
+  
+  loadDashboard();
+  
+  // Real-time synchronization via SSE
+  const sessionId = getSession();
+  if (sessionId) {
+    const sseUrl = `../backend/api/stream.php?token=${sessionId}`;
+    const source = new EventSource(sseUrl);
+    
+    source.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data.type === 'admin_update') {
+          // If we are currently on the reports page, refresh it
+          const repSec = document.getElementById('section-reports');
+          if (repSec && repSec.classList.contains('active')) {
+            loadReports(reportsPage);
+          }
+          // Also update dashboard silently
+          const dashSec = document.getElementById('section-dashboard');
+          if (dashSec && dashSec.classList.contains('active')) {
+             loadDashboard();
+          }
+        }
+      } catch (e) {}
+    };
+    source.onerror = () => { console.log('SSE connection lost, reconnecting...'); };
+  } else {
+    // Fallback to polling
+    setInterval(loadDashboard, 15000);
+  }
+});
+</script>
+<script src="js/floating-back.js"></script>
+</body>
+</html>
+

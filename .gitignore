@@ -1,0 +1,57 @@
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Composer
+/vendor/
+composer.lock
+
+# PHPUnit
+.phpunit.result.cache
+/coverage/
+
+# Logs
+/logs/*.log
+/logs/*.txt
+
+# Uploads
+/uploads/*
+!/uploads/.gitkeep
+
+# Backups
+/backups/*
+!/backups/.gitkeep
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Node modules (for frontend tooling)
+node_modules/
+package-lock.json
+yarn.lock
+
+# Build artifacts
+/dist/
+/build/
+
+# Cache
+/cache/
+*.cache
+
+# Temporary files
+/tmp/
+*.tmp
+
+# Database
+*.sql.gz
+*.sql.bak
+
+# OS
+Thumbs.db
+.DS_Store

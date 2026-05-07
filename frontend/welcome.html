@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome - StaySafe Hub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+    <div class="welcome-screen">
+        <div class="welcome-3d-element"></div>
+        <div class="welcome-3d-element"></div>
+        <div class="welcome-3d-element"></div>
+        <div class="welcome-3d-element"></div>
+        
+        <div class="welcome-content animate-scale-in">
+            <h1 class="welcome-title glow-text" data-translate="welcome.title">
+                Welcome to StaySafe Hub
+            </h1>
+            <p class="welcome-subtitle" data-translate="welcome.subtitle">
+                Your journey to cyber safety begins here
+            </p>
+            <p class="welcome-prompt" data-translate="welcome.prompt">
+                Do you want to explore Cyber Security?
+            </p>
+            <div class="welcome-buttons">
+                <a href="learn.html" class="btn-primary btn-glow" data-translate="welcome.startLearning">
+                    Start Learning
+                </a>
+                <a href="detector.html" class="btn-secondary" data-translate="welcome.exploreTools">
+                    Explore Tools
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/language.js"></script>
+    <script>
+        // Check if user is logged in
+        const username = localStorage.getItem('username');
+        if (!username) {
+            window.location.href = 'login.html';
+        }
+
+        // Update welcome message with username
+        document.addEventListener('DOMContentLoaded', () => {
+            const welcomeTitle = document.querySelector('.welcome-title');
+            if (welcomeTitle && username) {
+                welcomeTitle.innerHTML = `Welcome to StaySafe Hub, <span style="color: #00d9ff;">${username}</span>!`;
+            }
+        });
+
+        // Auto-redirect to main page after 5 seconds if no action
+        setTimeout(() => {
+            window.location.href = 'main.html';
+        }, 5000);
+    </script>
+<script src="js/floating-back.js"></script>
+</body>
+</html>
+

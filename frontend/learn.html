@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learn - StaySafe Hub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <script>
+        if (!localStorage.getItem('sessionId') && !localStorage.getItem('username')) {
+            window.location.href = 'login.html';
+        }
+    </script>
+</head>
+<body>
+    <nav class="navbar glass-effect">
+        <div class="nav-container">
+            <div class="logo"><h1 class="glow-text">StaySafe Hub</h1></div>
+            <ul class="nav-menu">
+                <li><a href="main.html" data-translate="nav.home">Home</a></li>
+                <li><a href="learn.html" class="active" data-translate="nav.learn">Learn</a></li>
+                <li><a href="detector.html" data-translate="nav.detect">Detect Scam</a></li>
+                <li><a href="report.html" data-translate="nav.report">Report</a></li>
+                <li><a href="recovery.html" data-translate="nav.recovery">Already Scammed?</a></li>
+                <li class="language-selector">
+                    <select id="languageSelect" class="glass-input">
+                        <option value="en">English</option>
+                        <option value="hi">हिंदी</option>
+                        <option value="kn">ಕನ್ನಡ</option>
+                    </select>
+                </li>
+                <li><a href="login.html" class="btn-primary" data-translate="auth.login">Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Video Background -->
+    <div class="video-background-container">
+        <video class="page-background-video" autoplay loop muted playsinline preload="auto">
+            <source src="../images/learningrotated.mp4?v=2" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+        <div class="video-overlay"></div>
+    </div>
+
+    <div class="page-container">
+        <div class="container">
+            <div class="page-header">
+                <h1 class="page-title glow-text" data-translate="learning.pageTitle">📚 Learning Center</h1>
+                <p class="page-subtitle" data-translate="learning.pageSubtitle">Educate yourself about cyber threats and stay protected</p>
+            </div>
+
+            <div class="content-grid">
+                <!-- Articles Section -->
+                <div class="feature-block glass-effect">
+                    <div class="block-header">
+                        <h2 data-translate="learning.articlesTitle">📖 Cyber Security Articles</h2>
+                        <p data-translate="learning.articlesSubtitle">Click any article to read detailed information</p>
+                    </div>
+                    <div class="block-content">
+                        <div id="dynamicArticlesGrid" class="learn-grid">
+                            <div style="text-align:center; padding: 2rem; color: rgba(255,255,255,0.5); width: 100%;">
+                                <div class="spinner"></div>
+                                <p style="margin-top: 1rem;">Loading premium articles from secure database...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Videos Section -->
+                <div class="feature-block glass-effect">
+                    <div class="block-header">
+                        <h2 data-translate="learning.videosTitle">🎥 Video Tutorials</h2>
+                        <p data-translate="learning.videosSubtitle">Watch educational videos about cyber safety</p>
+                    </div>
+                    <div class="block-content">
+                        <div class="learn-grid">
+                            <div class="learn-card" onclick="showVideo('scam')">
+                                <div class="learn-icon">📹</div>
+                                <h3 data-translate="learning.videoSpotTitle">How to Spot a Scam</h3>
+                                <p data-translate="learning.videoSpotDesc">Visual guide to identifying scams</p>
+                                <span class="learn-arrow">▶</span>
+                            </div>
+
+                            <div class="learn-card" onclick="showVideo('data')">
+                                <div class="learn-icon">📹</div>
+                                <h3 data-translate="learning.videoDataTitle">Protecting Your Data</h3>
+                                <p data-translate="learning.videoDataDesc">Keep your information secure</p>
+                                <span class="learn-arrow">▶</span>
+                            </div>
+
+                            <div class="learn-card" onclick="showVideo('tips')">
+                                <div class="learn-icon">📹</div>
+                                <h3 data-translate="learning.videoTipsTitle">Cyber Safety Tips</h3>
+                                <p data-translate="learning.videoTipsDesc">Essential security practices</p>
+                                <span class="learn-arrow">▶</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Tips -->
+                <div class="feature-block glass-effect">
+                    <div class="block-header">
+                        <h2 data-translate="learning.tipsTitle">💡 Quick Safety Tips</h2>
+                        <p data-translate="learning.tipsSubtitle">Essential rules to remember</p>
+                    </div>
+                    <div class="block-content">
+                        <div class="tips-list">
+                            <div class="tip-item">
+                                <span class="tip-number">1</span>
+                                <div class="tip-content">
+                                    <h4 data-translate="learning.tip1Title">Never Share OTP</h4>
+                                    <p data-translate="learning.tip1Desc">OTP is only for you. No bank or company will ever ask for it.</p>
+                                </div>
+                            </div>
+                            <div class="tip-item">
+                                <span class="tip-number">2</span>
+                                <div class="tip-content">
+                                    <h4 data-translate="learning.tip2Title">Verify Before Clicking</h4>
+                                    <p data-translate="learning.tip2Desc">Hover over links to see the real URL before clicking.</p>
+                                </div>
+                            </div>
+                            <div class="tip-item">
+                                <span class="tip-number">3</span>
+                                <div class="tip-content">
+                                    <h4 data-translate="learning.tip3Title">Use Strong Passwords</h4>
+                                    <p data-translate="learning.tip3Desc">Mix uppercase, lowercase, numbers, and special characters.</p>
+                                </div>
+                            </div>
+                            <div class="tip-item">
+                                <span class="tip-number">4</span>
+                                <div class="tip-content">
+                                    <h4 data-translate="learning.tip4Title">Enable 2FA</h4>
+                                    <p data-translate="learning.tip4Desc">Add an extra layer of security to your accounts.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Premium Content Modal -->
+    <div id="contentModal" class="modal premium-modal">
+        <div class="modal-content glass-effect premium-glass">
+            <div id="readingProgressBar" class="reading-progress"></div>
+            <span class="close-modal premium-close" onclick="closeModal()">&times;</span>
+            <div id="modalContent" class="premium-article-content"></div>
+        </div>
+    </div>
+
+    <style>
+        /* Premium Article Modal Styles */
+        .premium-modal {
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            background: rgba(0, 0, 0, 0.7);
+        }
+        .premium-glass {
+            background: linear-gradient(145deg, rgba(20, 20, 30, 0.9) 0%, rgba(10, 10, 15, 0.95) 100%);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            box-shadow: 0 0 40px rgba(0, 255, 136, 0.1), inset 0 0 20px rgba(255, 255, 255, 0.05);
+            max-width: 800px;
+            padding: 0;
+            border-radius: 16px;
+            overflow: hidden;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .premium-modal.show .premium-glass {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .reading-progress {
+            height: 4px;
+            background: linear-gradient(90deg, #00d4ff, #00ff88);
+            width: 0%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: width 0.2s ease;
+            box-shadow: 0 0 10px #00ff88;
+        }
+        .premium-close {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            color: #fff;
+            font-size: 28px;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.1);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+        .premium-close:hover {
+            background: rgba(255, 50, 80, 0.8);
+            color: white;
+            transform: rotate(90deg);
+        }
+        .premium-article-content {
+            padding: 40px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .premium-article-content::-webkit-scrollbar {
+            width: 8px;
+        }
+        .premium-article-content::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 136, 0.5);
+            border-radius: 4px;
+        }
+        .article-title-premium {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #ffffff, #00d4ff);
+            -webkit-background-clip: text;
+            color: transparent;
+            font-weight: 800;
+        }
+        .article-meta {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .article-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .article-body {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #e0e0e0;
+        }
+        .article-body h2, .article-body h3 {
+            color: #00ff88;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+        .article-body ul, .article-body ol {
+            margin-left: 20px;
+            margin-bottom: 20px;
+        }
+        .article-body li {
+            margin-bottom: 10px;
+        }
+        /* Spinner */
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(0, 255, 136, 0.2);
+            border-top: 4px solid #00ff88;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+
+    <script src="js/language.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/learn-content.js"></script>
+<script src="js/floating-back.js"></script>
+</body>
+</html>
+
